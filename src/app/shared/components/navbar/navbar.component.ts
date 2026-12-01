@@ -129,8 +129,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
       next: (res) => {
        this.rawMenus = res.data?.menus || [];
-        // console.log('HOME API RESPONSE:', res);
-        // console.log("MENUS===",this.rawMenus);
         this.buildNavTree();
          this.isLoading = false;
         this.cdr.detectChanges();

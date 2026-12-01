@@ -56,7 +56,7 @@ export class Announcements implements OnInit {
 
       this.isLoading = false;
 
-      console.log('HOME API RESPONSE:', res);
+      // console.log('HOME API RESPONSE:', res);
 
       if (res?.success && Array.isArray(res?.data?.importantLinks)) {
 

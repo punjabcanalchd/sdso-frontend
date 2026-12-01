@@ -138,8 +138,6 @@ loadHomeSliders(): void {
 
     next: (res: any) => {
 
-      // console.log('Home API Response:', res);
-
       const images = res.data?.sliders?.results || [];
 
       this.pendingBannerImages = images.length;

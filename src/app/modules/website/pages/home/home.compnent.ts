@@ -49,7 +49,7 @@ loadHomeData(): void {
     )
     .subscribe({
       next: (res) => {
-        console.log('Home API Response:', res);
+        // console.log('Home API Response:', res);
 
         // Your existing response handling here
       },
