@@ -1,62 +1,31 @@
 <!-- About Us Section -->
-<section class="py-4 bg-white border-bottom"
-         aria-labelledby="about-heading">
+<div class="about-section py-2 d-flex flex-column justify-content-center" aria-labelledby="about-heading">
 
-  <div class="container">
+  <!-- Dynamic Heading -->
+  <h2 id="about-heading"
+      class="fw-bold fs-4 text-uppercase mb-3 pb-2 border-bottom border-4 border-warning d-inline-block text-dark align-self-start">
+    {{ aboutUs?.title || ('HOME.ABOUT_US' | translate) }}
+  </h2>
 
-    <!-- Dynamic Heading -->
-    <h2 id="about-heading"
-        class="fs-5 fw-bold text-primary mb-3 pb-2 border-bottom d-flex align-items-center gap-2">
-
-      <span class="material-icons text-warning" aria-hidden="true">
-        account_balance
-      </span>
-
-      {{ aboutUs?.title || 'About Us' }}
-
-    </h2>
-
-    <div class="row g-4 align-items-center">
-
-      <!-- Dynamic Text Content -->
-      <div class="col-12">
-
-        <div *ngIf="isLoading" class="text-secondary">
-          Loading...
-        </div>
-
-        <div *ngIf="!isLoading && aboutUs">
-
-          <div class="mb-3 text-secondary fs-6 lh-lg"
-               [innerHTML]="aboutUs.description">
-          </div>
-
-          <div class="d-flex flex-wrap gap-2">
-
-            <a routerLink="/about"
-               class="btn btn-primary btn-sm d-inline-flex align-items-center gap-2">
-
-              <span class="material-icons fs-6" aria-hidden="true">
-                info
-              </span>
-
-              Read More
-
-            </a>
-
-          </div>
-
-        </div>
-
-        <div *ngIf="!isLoading && !aboutUs"
-             class="text-secondary">
-          About Us information is currently unavailable.
-        </div>
-
-      </div>
-
-    </div>
-
+  <div *ngIf="isLoading && !aboutUs" class="text-secondary py-2">
+    {{ 'HOME.LOADING' | translate }}
   </div>
 
-</section>
+  <ng-container *ngIf="aboutUs">
+    <p class="text-secondary-emphasis mb-4 lh-lg">
+      {{ summaryText }}
+    </p>
+
+    <div>
+      <a [routerLink]="readMoreRoute"
+         class="btn btn-outline-primary px-4 py-2 text-black">
+        {{ 'HOME.READ_MORE' | translate }}
+      </a>
+    </div>
+  </ng-container>
+
+  <div *ngIf="!isLoading && !aboutUs" class="text-secondary">
+    {{ 'HOME.ABOUT_UNAVAILABLE' | translate }}
+  </div>
+
+</div>

@@ -62,7 +62,7 @@
       <label
            *ngIf="field.type !== 'html'"
          class="form-label fw-semibold f_font_size">
-        {{ field.label }}
+        {{ field.label | translate }}
         <span *ngIf="field.required  && field.type !== 'checkbox'" class="text-danger">*</span>
 
 
@@ -102,7 +102,7 @@
         <!-- TEXT -->
         <input *ngSwitchCase="'text'" appClearGlobalErrorOnFocus type="text" class="form-control"
           [formControlName]="field.name" [attr.minlength]="field.min || null" [attr.maxlength]="field.max || null"
-          [readOnly]="isReadOnly(field)" [placeholder]="field.placeholder || ''" (focus)="onFocus($event, field)"
+          [readOnly]="isReadOnly(field)" [placeholder]="field.placeholder ? (field.placeholder | translate) : ''" (focus)="onFocus($event, field)"
           (blur)="onBlur($event, field)" (input)="forceNumericText($event, field)" />
          
 
@@ -135,7 +135,7 @@
             class="position-absolute top-50 start-0 translate-middle-y ms-3 text-muted">
           </i>
           <input appClearGlobalErrorOnFocus [type]="field.show ? 'text' : 'password'" [ngClass]="field.inputClass || ''"
-            class="form-control" [formControlName]="field.name" [placeholder]="field.placeholder || ''" 
+            class="form-control" [formControlName]="field.name" [placeholder]="field.placeholder ? (field.placeholder | translate) : ''" 
             [attr.minlength]="field.min || null" 
             [attr.maxlength]="field.max || null"/>
 
@@ -270,6 +270,7 @@
         <!-- CAPTCHA -->
         <ng-container *ngSwitchCase="'captcha'">
           <app-captcha *ngIf="schema.captcha?.enabled" [control]="getControl(field.name)!" [captchaImage]="captchaImage"
+            [placeholder]="field.placeholder || ''"
             (reloadCaptcha)="reloadCaptcha.emit()">
           </app-captcha>
         </ng-container>
@@ -336,7 +337,7 @@
       <!-- VALIDATION -->
       <div *ngIf="field.type !== 'file' && isInvalid(field.name)" class="text-danger small mt-1">
 
-        {{ getErrorMessage(field.name) }}
+        {{ getErrorMessage(field.name) | translate }}
 
       </div>
 
@@ -363,7 +364,7 @@
     *ngIf="forgotPassword.enabled"
     [routerLink]="forgotPassword.route"
     [class]="forgotPassword.class">
-    {{ forgotPassword.text }}
+    {{ forgotPassword.text | translate }}
   </a>
 </div>
 
@@ -426,7 +427,7 @@
 
     <i *ngIf="schema.submitIcon" [ngClass]="schema.submitIcon" class="me-2"></i>
 
-    {{ loading ? 'Processing...' : (schema.submitLabel || 'Submit') }}
+    {{ loading ? 'Processing...' : ((schema.submitLabel || 'Submit') | translate) }}
   </ng-template>
 
   <!-- FOOTER -->

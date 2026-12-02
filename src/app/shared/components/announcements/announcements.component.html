@@ -1,4 +1,3 @@
-
 <!-- Announcements + Important Links -->
 <section class="py-4" aria-labelledby="ann-heading">
   <div class="container">
@@ -15,15 +14,15 @@
               <span class="material-icons small" aria-hidden="true">
                 notifications
               </span>
-              Announcements
+              {{ 'HOME.ANNOUNCEMENTS' | translate }}
             </h2>
 
             <a
-              routerLink="/announcements"
+              [routerLink]="getLocalizedRoute('/announcements')"
               class="text-white text-decoration-none d-flex align-items-center gap-1"
               aria-label="View all announcements">
 
-              View All
+              {{ 'HOME.VIEW_ALL' | translate }}
               <span class="material-icons small" aria-hidden="true">
                 arrow_forward
               </span>
@@ -33,8 +32,7 @@
 
           <!-- Announcement List -->
           <div
-            class="card-body overflow-auto"
-            style="max-height: 320px;"
+            class="card-body overflow-auto announcement-scroll-body"
             aria-label="Announcements"
             role="region">
 
@@ -56,7 +54,7 @@
               <span class="material-icons small" aria-hidden="true">
                 link
               </span>
-              Important Links
+              {{ 'HOME.IMPORTANT_LINKS' | translate }}
             </h2>
 
           </div>
@@ -66,37 +64,42 @@
 
             <ul class="list-group list-group-flush">
 
-              <li
-                *ngFor="let link of importantLinks"
-                class="list-group-item">
-
-                 <a
-                  [href]="link.url"
-                  class="text-decoration-none d-flex align-items-center gap-2"
-                  *ngIf="link.url">
-
-                <!-- <a 
-                  [href]="link.url"
-                  class="text-decoration-none d-flex align-items-center gap-2"
-                  [attr.target]="link.external ? '_blank' : null"
-                  [attr.rel]="link.external ? 'noopener noreferrer' : null"
-                  [attr.aria-label]="link.label + (link.external ? ' (opens in new tab)' : '')"> -->
-
-                  <span class="material-icons small" aria-hidden="true">
-                    open_in_new
-                  </span>
-
-                  {{ link.name }}
-
-                <!-- </a> -->
-               </a>
-
-              </li>
-            
-              <li *ngIf="!importantLinks || importantLinks.length === 0"
-                  class="list-group-item text-muted text-center">
-                No important links available.
-              </li> 
+              @if (isLoading && importantLinks.length === 0) {
+                <li class="list-group-item text-muted text-center py-3">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                </li>
+              } @else if (importantLinks.length > 0) {
+                @for (link of importantLinks; track (link.public_id || link.template_id)) {
+                  <li class="list-group-item">
+                    @if (link.external && link.url) {
+                      <a
+                        [href]="link.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-decoration-none d-flex align-items-center gap-2"
+                        [attr.aria-label]="link.name + ' (opens in new tab)'">
+                        <span class="material-icons small" aria-hidden="true">
+                          open_in_new
+                        </span>
+                        <span>{{ link.name }}</span>
+                      </a>
+                    } @else if (link.route) {
+                      <a
+                        [routerLink]="link.route"
+                        class="text-decoration-none d-flex align-items-center gap-2">
+                        <span class="material-icons small" aria-hidden="true">
+                          open_in_new
+                        </span>
+                        <span>{{ link.name }}</span>
+                      </a>
+                    }
+                  </li>
+                }
+              } @else {
+                <li class="list-group-item text-muted text-center">
+                  {{ 'HOME.NO_IMPORTANT_LINKS' | translate }}
+                </li>
+              }
 
             </ul>
 

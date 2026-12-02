@@ -33,6 +33,6 @@
     type="text"
     class="form-control mt-3"
     [formControl]="control"
-    placeholder="Enter Captcha" />
+    [placeholder]="placeholder ? (placeholder | translate) : ('LOGIN.ENTER_CAPTCHA' | translate)" />
 
 </div>

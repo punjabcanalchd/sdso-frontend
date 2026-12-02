@@ -1,38 +1,38 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
   inject,
   ChangeDetectorRef
 } from '@angular/core';
-
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { NoticeBoardComponent } from '../../../modules/website/components/notice-board/notice-board-component';
 
 export interface ImportantLink {
   template_id: number;
+  public_id: string;
   name: string;
+  url: string | null;
+  route: string | null;
+  external: boolean;
   status: boolean;
   display_on_home_page: boolean;
-  public_id: string;
-  url: string | null;
-
-  language_description?: {
-    template_id: number;
-    language_id: number;
-    message: string;
-  } | null;
+  access_type: number;
 }
 
 @Component({
   selector: 'app-announcements',
   standalone: true,
-  imports: [CommonModule, NoticeBoardComponent],
+  imports: [CommonModule, RouterLink, TranslatePipe, NoticeBoardComponent],
   templateUrl: './announcements.component.html',
   styleUrl: './announcements.component.scss',
 })
-export class Announcements implements OnInit {
+export class Announcements implements OnInit, OnDestroy {
 
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
@@ -40,132 +40,126 @@ export class Announcements implements OnInit {
 
   importantLinks: ImportantLink[] = [];
   isLoading = false;
+  private langSub?: Subscription;
 
   ngOnInit(): void {
-    this.getHomeData();
+    this.langSub = this.languageService.currentLang$.subscribe(() => {
+      this.getHomeData();
+    });
   }
+
+  ngOnDestroy(): void {
+    this.langSub?.unsubscribe();
+  }
+
   getHomeData(): void {
+    this.isLoading = true;
+    const language = this.languageService.getCurrentLang() || 'en';
+    const isPb = language === 'pb';
 
-  this.isLoading = true;
+    this.api.get<any>(`/front/home/${language}`).subscribe({
+      next: (res) => {
+        this.isLoading = false;
 
-  const language = this.languageService.getCurrentLang() || 'en';
+        if (res?.success && Array.isArray(res?.data?.importantLinks)) {
+          this.importantLinks = res.data.importantLinks
+            .map((item: any) => this.mapImportantLink(item, isPb))
+            .filter((item: ImportantLink) => item.access_type === 1 && !!item.name);
+        } else {
+          this.importantLinks = [];
+        }
 
-  this.api.get<any>(`/front/home/${language}`).subscribe({
-
-    next: (res) => {
-
-      this.isLoading = false;
-
-      // console.log('HOME API RESPONSE:', res);
-
-      if (res?.success && Array.isArray(res?.data?.importantLinks)) {
-
-        this.importantLinks = res.data.importantLinks.map((item: any) => {
-
-          const translation =
-            item.language_description || item.languageDescription;
-
-          return {
-            template_id: item.template_id,
-            name: translation?.message || item.name || 'Employee Corner',
-            status: item.status,
-            display_on_home_page: item.display_on_home_page,
-            public_id: item.public_id,
-            access_type: item.access_type,
-            language_description: translation,
-
-            // Download URL
-            url: item.template_id
-              ? `/attachments/noticeboard/${item.public_id}`
-              : null
-          };
-
-        }).filter((item: any) => item.access_type == 1);
-
-      } else {
-
-        this.importantLinks = [];
-
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.isLoading = false;
+        console.error('Failed to load Important Links:', err);
+        this.cdr.markForCheck();
       }
+    });
+  }
 
-      console.log('IMPORTANT LINKS FINAL:', this.importantLinks);
-
-      this.cdr.markForCheck();
-
-    },
-
-    error: (err) => {
-
-      this.isLoading = false;
-
-      console.error('Failed to load Important Links:', err);
-
-      this.cdr.markForCheck();
-
+  getLocalizedRoute(route: string | null | undefined): string {
+    if (!route) {
+      return '/';
     }
 
-  });
-}
-// getHomeData(): void {
+    const lang = this.languageService.getCurrentLang() || 'en';
+    const cleanRoute = route.replace(/^\/+/, '');
 
-//   this.isLoading = true;
+    if (lang === 'en') {
+      return '/' + cleanRoute;
+    }
 
-//   const language = this.languageService.getCurrentLang() || 'en';
+    if (cleanRoute === lang || cleanRoute.startsWith(lang + '/')) {
+      return '/' + cleanRoute;
+    }
 
-//   this.api.get<any>(`/front/home/${language}`).subscribe({
+    return '/' + lang + '/' + cleanRoute;
+  }
 
-//     next: (res) => {
+  private mapImportantLink(item: any, isPb: boolean): ImportantLink {
+    const rawDesc = item.language_description?.message || item.languageDescription?.message;
+    const parsedDesc = this.parsePayload(rawDesc);
 
-//       this.isLoading = false;
+    const nameEn = item.name_en || parsedDesc.name || item.name || '';
+    const namePb = item.name_pb || (isPb ? parsedDesc.name : '') || '';
+    const displayName = isPb ? (namePb || nameEn) : (nameEn || namePb);
 
-//       console.log('HOME API RESPONSE:', res);
+    const extUrl = (item.external_url || parsedDesc.external_url || '').trim();
+    const isExternal = Boolean(
+      item.external ||
+      (extUrl && (/^https?:\/\//i.test(extUrl) || extUrl.toLowerCase().endsWith('.pdf')))
+    );
 
-//       if (res?.success && Array.isArray(res?.data?.importantLinks)) {
+    let url: string | null = null;
+    let route: string | null = null;
 
-//         this.importantLinks = res.data.importantLinks.map((item: any) => {
+    if (isExternal && extUrl) {
+      url = /^https?:\/\//i.test(extUrl) ? extUrl : '/' + extUrl.replace(/^\/+/, '');
+    } else {
+      const targetPath = extUrl || item.url || (item.template_id ? `/noticeboard/${item.template_id}` : null);
+      if (targetPath) {
+        route = this.getLocalizedRoute(targetPath);
+        url = route;
+      }
+    }
 
-//           const translation =
-//             item.language_description || item.languageDescription;
+    const rawAccess = item.access_type ?? parsedDesc.access_type ?? 1;
+    const accessType = (rawAccess === 1 || rawAccess === '1' || rawAccess === 'public') ? 1 : 2;
 
-//           return {
-//             template_id: item.template_id,
+    return {
+      template_id: item.template_id,
+      public_id: item.public_id || '',
+      name: displayName,
+      url,
+      route,
+      external: isExternal,
+      status: Boolean(item.status),
+      display_on_home_page: Boolean(item.display_on_home_page),
+      access_type: accessType,
+    };
+  }
 
-//             name: translation?.message || item.name,
+  private parsePayload(message: string | undefined | null): { name?: string; external_url?: string; access_type?: string | number } {
+    if (!message || typeof message !== 'string') {
+      return {};
+    }
 
-//             status: item.status,
+    const trimmed = message.trim();
+    if (trimmed.startsWith('{')) {
+      try {
+        const data = JSON.parse(trimmed);
+        return {
+          name: data?.n || data?.name || '',
+          external_url: data?.u || data?.external_url || '',
+          access_type: data?.a ?? data?.access_type,
+        };
+      } catch {
+        return { name: trimmed };
+      }
+    }
 
-//             display_on_home_page: item.display_on_home_page,
-
-//             public_id: item.public_id,
-
-//             language_description: translation
-
-//           };
-
-//         });
-
-//       } else {
-
-//         this.importantLinks = [];
-
-//       }
-
-//       // console.log('IMPORTANT LINKS FINAL:', this.importantLinks);
-
-//       this.cdr.markForCheck();
-
-//     },
-
-//     error: (err) => {
-
-//       this.isLoading = false;
-
-//       console.error('Failed to load Important Links:', err);
-
-//       this.cdr.markForCheck();
-
-//     }
-
-//   });
-// }
+    return { name: trimmed };
+  }
 }

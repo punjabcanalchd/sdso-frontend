@@ -1,6 +1,6 @@
 import { Component,inject } from '@angular/core';
 
-import { AboutSectionComponent } from '../../components/about-section/about-component';
+import { AboutComponent } from '../../../../shared/components/about/about.component';
 import { StatCardsComponent } from '../../components/stat-cards/stat-cards.component';
 import { NoticeBoardComponent } from '../../components/notice-board/notice-board-component';
 import { MapSectionComponent } from '../../components/map-section/map-component';
@@ -15,7 +15,7 @@ import { ApiService } from '../../../../core/services/api.service';
   selector: 'app-home',
   standalone: true,
   imports: [
-    AboutSectionComponent,
+    AboutComponent,
     // StatCardsComponent,
     // NoticeBoardComponent,
     // MapSectionComponent,

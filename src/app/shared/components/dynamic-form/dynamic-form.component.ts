@@ -26,6 +26,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { TimePickerComponent } from '../form-elements/time-picker/time-picker.component';
 import { MultiSelectDropdownComponent } from '../form-elements/multi-select-dropdown/multi-select-dropdown.component';
 import { ToastService } from '../../../shared/services/toast.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dynamic-form',
@@ -33,7 +34,7 @@ import { ToastService } from '../../../shared/services/toast.service';
   imports: [ReactiveFormsModule, CommonModule, RouterModule, ClearGlobalErrorOnFocusDirective, CaptchaComponent,
     DatepickerComponent, SliderComponent, ToggleComponent, RangeComponent, FileUploadComponent, WizardStepperComponent,
     CustomPermissionComponent, TinymceEditorComponent, RoleAssignmentComponent, TabsComponent, TimePickerComponent,
-    MultiSelectDropdownComponent],
+    MultiSelectDropdownComponent, TranslatePipe],
 
   templateUrl: './dynamic-form.component.html',
   styleUrls: ['./dynamic-form.component.scss']
