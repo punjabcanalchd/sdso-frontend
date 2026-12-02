@@ -490,36 +490,71 @@ static fileMaxSizeKB(maxKB: number): ValidatorFn {
 }
 
 // For MB Validation
-  static fileMaxSizeMB(maxMB: number): ValidatorFn {
-    const maxBytes = maxMB * 1024 * 1024;
+static fileMaxSizeMB(maxMB: number): ValidatorFn {
+  const maxBytes = maxMB * 1024 * 1024;
 
-    return (control: AbstractControl): ValidationErrors | null => {
-      const files = CustomValidators.extractFiles(control.value);
-      if (!files.length) return null;
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
 
-      for (const file of files) {
-        if (file.size > maxBytes) {
-          return {
-            validationMessage: `File size must not exceed ${maxMB} MB.`
-          };
-        }
+    if (!value) return null;
+
+    // Existing uploaded filename from backend
+    if (typeof value === 'string') return null;
+
+    const files = CustomValidators.extractFiles(value);
+
+    if (!files.length) return null;
+
+    for (const file of files) {
+      if (file.size > maxBytes) {
+        return {
+          validationMessage: `File size must not exceed ${maxMB} MB.`
+        };
       }
+    }
 
-      return null;
-    };
-  }
+    return null;
+  };
+}
+//   static fileTypes(allowedExtensions: string[]): ValidatorFn {
 
-  static fileTypes(allowedExtensions: string[]): ValidatorFn {
+//   const allowed = allowedExtensions.map(e => e.toLowerCase());
 
+//   return (control: AbstractControl): ValidationErrors | null => {
+
+//     const files = CustomValidators.extractFiles(control.value);
+//     if (!files.length) return null;
+
+//     for (const file of files) {
+//       const ext = file.name.split('.').pop()?.toLowerCase();
+//       if (!ext || !allowed.includes(ext)) {
+//         return {
+//           validationMessage: `Allowed file types: ${allowed.join(', ')}`
+//         };
+//       }
+//     }
+
+//     return null;
+//   };
+// }
+static fileTypes(allowedExtensions: string[]): ValidatorFn {
   const allowed = allowedExtensions.map(e => e.toLowerCase());
 
   return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
 
-    const files = CustomValidators.extractFiles(control.value);
+    if (!value) return null;
+
+    // Existing uploaded filename from backend
+    if (typeof value === 'string') return null;
+
+    const files = CustomValidators.extractFiles(value);
+
     if (!files.length) return null;
 
     for (const file of files) {
       const ext = file.name.split('.').pop()?.toLowerCase();
+
       if (!ext || !allowed.includes(ext)) {
         return {
           validationMessage: `Allowed file types: ${allowed.join(', ')}`
@@ -530,7 +565,6 @@ static fileMaxSizeKB(maxKB: number): ValidatorFn {
     return null;
   };
 }
-
 
 
 static pageBanner(): ValidatorFn {
@@ -624,40 +658,6 @@ static imageDimensions(
 }
 
 
-
-// static fileTypes(allowedExtensions: string[]): ValidatorFn {
-
-//   const allowed = allowedExtensions.map(
-//     e => e.toLowerCase()
-//   );
-
-//   return (
-//     control: AbstractControl
-//   ): ValidationErrors | null => {
-
-//     const file = control.value;
-
-//     if (!(file instanceof File)) {
-//       return null;
-//     }
-
-//     const ext = file.name
-//       .split('.')
-//       .pop()
-//       ?.toLowerCase();
-
-//     if (!ext || !allowed.includes(ext)) {
-
-//       return {
-//         validationMessage:
-//           `Allowed file types: ${allowed.join(', ')}`
-//       };
-
-//     }
-
-//     return null;
-
-//   };
 
 // }
   /* ------------------------------------------------------------------
@@ -802,10 +802,61 @@ static maskIdProof(value: string): string {
    * ---------------------------------------------------------------- */
 
 
+// static suspiciousFileUpload(): ValidatorFn {
+//   return (control: AbstractControl): ValidationErrors | null => {
+
+//     const files = CustomValidators.extractFiles(control.value);
+//     if (!files.length) return null;
+
+//     const blockedExtensions = [
+//       'exe', 'bat', 'cmd', 'com', 'msi',
+//       'js', 'vbs', 'ps1', 'sh',
+//       'php', 'jsp', 'asp', 'aspx', 'jar'
+//     ];
+
+//     for (const file of files) {
+//       const fileName = file?.name?.toLowerCase();
+//       if (!fileName) continue;
+
+//       const extension = fileName.split('.').pop() || '';
+
+//       if (blockedExtensions.includes(extension)) {
+//         return {
+//           validationMessage: 'Executable or script files are not allowed.'
+//         };
+//       }
+
+//       // Reject files like document.pdf.exe
+//       const parts = fileName.split('.');
+//       if (parts.length > 2) {
+//         return {
+//           validationMessage: 'Files with multiple extensions are not allowed.'
+//         };
+//       }
+
+//       // Invalid filename characters
+//       if (/[<>:"/\\|?*\x00-\x1F]/.test(fileName)) {
+//         return {
+//           validationMessage: 'The file name contains invalid characters.'
+//         };
+//       }
+//     }
+
+//     return null;
+//   };
+// }
 static suspiciousFileUpload(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
 
-    const files = CustomValidators.extractFiles(control.value);
+    const value = control.value;
+
+    if (!value) return null;
+
+    // Existing uploaded filename from backend
+    if (typeof value === 'string') return null;
+
+    const files = CustomValidators.extractFiles(value);
+
     if (!files.length) return null;
 
     const blockedExtensions = [
@@ -816,6 +867,7 @@ static suspiciousFileUpload(): ValidatorFn {
 
     for (const file of files) {
       const fileName = file?.name?.toLowerCase();
+
       if (!fileName) continue;
 
       const extension = fileName.split('.').pop() || '';
@@ -826,15 +878,14 @@ static suspiciousFileUpload(): ValidatorFn {
         };
       }
 
-      // Reject files like document.pdf.exe
       const parts = fileName.split('.');
+
       if (parts.length > 2) {
         return {
           validationMessage: 'Files with multiple extensions are not allowed.'
         };
       }
 
-      // Invalid filename characters
       if (/[<>:"/\\|?*\x00-\x1F]/.test(fileName)) {
         return {
           validationMessage: 'The file name contains invalid characters.'
@@ -845,7 +896,6 @@ static suspiciousFileUpload(): ValidatorFn {
     return null;
   };
 }
-
 
 
 

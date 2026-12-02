@@ -21,6 +21,7 @@
           *ngIf="schema"
           [schema]="schema"
           [initialValue]="initialValue"
+           [isEditMode]="isEditMode"
           (submitForm)="onSubmit($event)"
           (buttonClick)="onButtonClick($event)"
           (formReady)="onFormReady($event)">

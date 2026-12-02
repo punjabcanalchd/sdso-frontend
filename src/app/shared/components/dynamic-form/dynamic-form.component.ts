@@ -96,6 +96,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   loading = false;
   generalErrorMessage: string | null = null;
   currentTheme: any = '';
+  showGeneralValidationError = false;
 
   constructor(
     private fb: FormBuilder,
@@ -114,7 +115,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
 
 
     // 1. Build the form
-    // this.form = buildFormGroup(this.fb, this.schema);
+  this.form = buildFormGroup(this.fb, this.schema);
 
     // 2. Patch initial data
     if (this.initialValue) {
@@ -123,48 +124,78 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       this.form.patchValue(data);
     }
 
-    // 3. Also handle initialData if provided
-    if (this.initialData) {
+    // // 3. Also handle initialData if provided
+    // if (this.initialData) {
 
-      const data = this.prepareInitialValue(this.initialData);
-      this.form.patchValue(data);
-    }
+    //   const data = this.prepareInitialValue(this.initialData);
+    //   this.form.patchValue(data);
+    // }
 
   }
+
+
 
   ngOnChanges(changes: SimpleChanges): void {
 
-    if (changes['schema'] && this.schema) {
-      this.initForm();
-      // 1. Build the form
-      // this.form = buildFormGroup(this.fb, this.schema);
+  if (changes['schema'] && this.schema) {
+    this.initForm();
+    return;
+  }
 
-      // 2. Patch initial data
+  if (
+    (changes['initialValue'] ||
+      changes['initialData'] ||
+      changes['isEditMode']) &&
+    this.form
+  ) {
       if (this.initialValue) {
-
         const data = this.prepareInitialValue(this.initialValue);
         this.form.patchValue(data);
       }
-
-      // 3. Also handle initialData if provided
-      if (this.initialData) {
-
-        const data = this.prepareInitialValue(this.initialData);
-        this.form.patchValue(data);
-      }
-
-    }
-
-    if (changes['initialData'] && !changes['schema'] && this.form) {
-      const data = this.prepareInitialValue(changes['initialData'].currentValue);
-      this.form.patchValue(data);
-    }
-
-    if (changes['initialValue'] && !changes['schema'] && this.form) {
-      const data = this.prepareInitialValue(changes['initialValue'].currentValue);
-      this.form.patchValue(data);
-    }
   }
+
+  if (changes['isEditMode']) {
+    console.log('Dynamic Form Edit Mode:', this.isEditMode);
+  }
+}
+
+  // ngOnChanges(changes: SimpleChanges): void {
+
+  //   if (changes['schema'] && this.schema) {
+  //     this.initForm();
+  //     // 1. Build the form
+  //     // this.form = buildFormGroup(this.fb, this.schema);
+
+  //     // 2. Patch initial data
+  //     if (this.initialValue) {
+
+  //       const data = this.prepareInitialValue(this.initialValue);
+  //       this.form.patchValue(data);
+  //     }
+
+  //     // 3. Also handle initialData if provided
+  //     if (this.initialData) {
+
+  //       const data = this.prepareInitialValue(this.initialData);
+  //       this.form.patchValue(data);
+  //     }
+
+  //   }
+
+  //   if (changes['initialData'] && !changes['schema'] && this.form) {
+  //     const data = this.prepareInitialValue(changes['initialData'].currentValue);
+  //     this.form.patchValue(data);
+  //   }
+
+  //   if (changes['initialValue'] && !changes['schema'] && this.form) {
+  //     const data = this.prepareInitialValue(changes['initialValue'].currentValue);
+  //     this.form.patchValue(data);
+  //   }
+
+  //   if (changes['isEditMode']) {
+  //    console.log('Dynamic Form Edit Mode:', this.isEditMode);
+  //   }
+  // }
   //   ngOnChanges(changes: SimpleChanges): void {
 
   //     if (changes['schema'] && this.schema) {
@@ -303,6 +334,12 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         continue;
       }
       const control = this.form.get(field.name);
+
+       console.log('Invalid Field:', field.name);
+    console.log('Field Configuration:', field);
+    // console.log('Control Errors:', control.errors);
+    console.log('Is Edit Mode:', this.isEditMode);
+
       if (control && control.invalid) {
         control.markAsTouched();
         hasVisibleInvalidField = true;
@@ -330,83 +367,112 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     this.reloadCaptcha.emit();
   }
 
+
   private showMissingFieldsWarning(): void {
-    if (!this.schema?.fields?.length) {
-      this.toast.show('warning', 'Please fill all required fields.', 4000);
-      return;
-    }
 
-    const invalidTabs = new Map<string, string>();
+  const allFields = this.schema?.steps
+    ? this.schema.steps.flatMap(step => step.fields)
+    : this.schema?.fields || [];
 
-    const getTabLabel = (tabId: string): string => {
-      const lower = tabId.toLowerCase();
-      if (lower.includes('punjabi') || lower.endsWith('-pb')) {
-        return 'Punjabi';
-      }
-      if (lower.includes('english') || lower.endsWith('-en')) {
-        return 'English';
-      }
-
-      if (this.schema.tabs) {
-        for (const t of this.schema.tabs) {
-          if (t.id === tabId) return t.label || tabId;
-          if (t.tabs) {
-            for (const child of t.tabs) {
-              if (child.id === tabId) return child.label || tabId;
-            }
-          }
-        }
-      }
-      return tabId;
-    };
-
-    for (const field of this.schema.fields) {
-      if (!this.isFieldVisible(field)) {
-        continue;
-      }
-
-      const control = this.form.get(field.name);
-      if (control && control.invalid) {
-        if (field.tab) {
-          invalidTabs.set(field.tab, getTabLabel(field.tab));
-        }
-      }
-    }
-
-    if (invalidTabs.size > 0) {
-      const labels = Array.from(invalidTabs.values());
-      let message = '';
-
-      if (labels.includes('English') && labels.includes('Punjabi')) {
-        message = 'Fill required fields in English and Punjabi sections.';
-      } else if (labels.includes('Punjabi')) {
-        message = 'Fill required fields in Punjabi section.';
-      } else if (labels.includes('English')) {
-        message = 'Fill required fields in English section.';
-      } else {
-        const sectionText = labels.length === 1 ? `${labels[0]} section` : `${labels.join(' and ')} sections`;
-        message = `Fill required fields in ${sectionText}.`;
-      }
-
-      this.toast.show('warning', message, 4000);
-
-      // Auto-switch to the first invalid tab so the user sees the missing fields
-      const firstInvalidTabId = Array.from(invalidTabs.keys())[0];
-      if (firstInvalidTabId && this.activeChildTab !== firstInvalidTabId) {
-        if (this.schema.tabs) {
-          for (const parent of this.schema.tabs) {
-            if (parent.tabs?.some(c => c.id === firstInvalidTabId)) {
-              this.activeTab = parent.id;
-              break;
-            }
-          }
-        }
-        this.activeChildTab = firstInvalidTabId;
-      }
-    } else {
-      this.toast.show('warning', 'Please fill all required fields.', 4000);
-    }
+  if (!allFields.length) {
+    this.toast.show('warning', 'Please fill all required fields.', 4000);
+    return;
   }
+
+  const invalidFields = allFields.filter(field => {
+    const control = this.form.get(field.name);
+    return control?.invalid;
+  });
+
+  // File upload component already displays its own validation errors.
+  const nonFileInvalidFields = invalidFields.filter(
+    field => field.type !== 'file'
+  );
+
+  // Show generic warning only when other fields are invalid.
+  if (nonFileInvalidFields.length > 0) {
+    this.toast.show('warning', 'Please fill all required fields.', 4000);
+  }
+}
+
+
+  // private showMissingFieldsWarning(): void {
+  //   if (!this.schema?.fields?.length) {
+  //     this.toast.show('warning', 'Please fill all required fields.', 4000);
+  //     return;
+  //   }
+
+  //   const invalidTabs = new Map<string, string>();
+
+  //   const getTabLabel = (tabId: string): string => {
+  //     const lower = tabId.toLowerCase();
+  //     if (lower.includes('punjabi') || lower.endsWith('-pb')) {
+  //       return 'Punjabi';
+  //     }
+  //     if (lower.includes('english') || lower.endsWith('-en')) {
+  //       return 'English';
+  //     }
+
+  //     if (this.schema.tabs) {
+  //       for (const t of this.schema.tabs) {
+  //         if (t.id === tabId) return t.label || tabId;
+  //         if (t.tabs) {
+  //           for (const child of t.tabs) {
+  //             if (child.id === tabId) return child.label || tabId;
+  //           }
+  //         }
+  //       }
+  //     }
+  //     return tabId;
+  //   };
+
+  //   for (const field of this.schema.fields) {
+  //     if (!this.isFieldVisible(field)) {
+  //       continue;
+  //     }
+
+  //     const control = this.form.get(field.name);
+  //     if (control && control.invalid) {
+  //       if (field.tab) {
+  //         invalidTabs.set(field.tab, getTabLabel(field.tab));
+  //       }
+  //     }
+  //   }
+
+  //   if (invalidTabs.size > 0) {
+  //     const labels = Array.from(invalidTabs.values());
+  //     let message = '';
+
+  //     if (labels.includes('English') && labels.includes('Punjabi')) {
+  //       message = 'Fill required fields in English and Punjabi sections.';
+  //     } else if (labels.includes('Punjabi')) {
+  //       message = 'Fill required fields in Punjabi section.';
+  //     } else if (labels.includes('English')) {
+  //       message = 'Fill required fields in English section.';
+  //     } else {
+  //       const sectionText = labels.length === 1 ? `${labels[0]} section` : `${labels.join(' and ')} sections`;
+  //       message = `Fill required fields in ${sectionText}.`;
+  //     }
+
+  //     this.toast.show('warning', message, 4000);
+
+  //     // Auto-switch to the first invalid tab so the user sees the missing fields
+  //     const firstInvalidTabId = Array.from(invalidTabs.keys())[0];
+  //     if (firstInvalidTabId && this.activeChildTab !== firstInvalidTabId) {
+  //       if (this.schema.tabs) {
+  //         for (const parent of this.schema.tabs) {
+  //           if (parent.tabs?.some(c => c.id === firstInvalidTabId)) {
+  //             this.activeTab = parent.id;
+  //             break;
+  //           }
+  //         }
+  //       }
+  //       this.activeChildTab = firstInvalidTabId;
+  //     }
+  //   } else {
+  //     this.toast.show('warning', 'Please fill all required fields.', 4000);
+  //   }
+  // }
 
   /* ---------------- TEMPLATE HELPERS ---------------- */
   getFormClasses = () => getFormClasses(this.schema);
@@ -628,31 +694,76 @@ export class DynamicFormComponent implements OnInit, OnChanges {
     }
   }
 
-  submitCurrentForm(): boolean {
-    const allFields = this.schema?.steps
-      ? this.schema.steps.flatMap(step => step.fields)
-      : this.schema?.fields || [];
 
-    let hasVisibleInvalidField = false;
+  submitCurrentForm(): boolean {
+
+  const allFields = this.schema?.steps
+    ? this.schema.steps.flatMap(step => step.fields)
+    : this.schema?.fields || [];
+
+  if (this.form.invalid) {
+
+    this.form.markAllAsTouched();
+
+    let hasRequiredFieldError = false;
+
     for (const field of allFields) {
-      if (!this.isFieldVisible(field)) {
+
+      const control = this.form.get(field.name);
+
+      if (!control || !control.invalid) {
         continue;
       }
-      const control = this.form.get(field.name);
-      if (control && control.invalid) {
-        control.markAsTouched();
-        hasVisibleInvalidField = true;
+
+      console.log('Invalid Field:', field.name);
+      console.log('Errors:', control.errors);
+
+      // File errors are already displayed by FileUploadComponent.
+      if (field.type === 'file') {
+        continue;
       }
+
+      hasRequiredFieldError = true;
     }
 
-    if (hasVisibleInvalidField) {
-      this.showMissingFieldsWarning();
-      return false;
-    }
+    // Show generic message only for non-file invalid fields.
+    this.showGeneralValidationError = hasRequiredFieldError;
 
-    this.submitForm.emit(this.form.getRawValue());
-    return true;
+    return false;
   }
+
+  this.showGeneralValidationError = false;
+
+  this.submitForm.emit(this.form.getRawValue());
+
+  return true;
+}
+  
+  // submitCurrentForm(): boolean {
+  //   const allFields = this.schema?.steps
+  //     ? this.schema.steps.flatMap(step => step.fields)
+  //     : this.schema?.fields || [];
+
+  //   let hasVisibleInvalidField = false;
+  //   for (const field of allFields) {
+  //     if (!this.isFieldVisible(field)) {
+  //       continue;
+  //     }
+  //     const control = this.form.get(field.name);
+  //     if (control && control.invalid) {
+  //       control.markAsTouched();
+  //       hasVisibleInvalidField = true;
+  //     }
+  //   }
+
+  //   if (hasVisibleInvalidField) {
+  //     this.showMissingFieldsWarning();
+  //     return false;
+  //   }
+
+  //   this.submitForm.emit(this.form.getRawValue());
+  //   return true;
+  // }
 
   validateCurrentForm(): boolean {
     this.form.markAllAsTouched();

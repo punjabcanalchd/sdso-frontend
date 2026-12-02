@@ -7,9 +7,12 @@
     {{ errorMessage }}
   </div>
 
+  
+
   <app-page-content
     *ngIf="pageData && !loading"
     [title]="pageData.title"
-    [description]="pageData.description">
+    [description]="pageData.description"
+    [pageBanner]="pageData.page_banner">
   </app-page-content>
 </div>

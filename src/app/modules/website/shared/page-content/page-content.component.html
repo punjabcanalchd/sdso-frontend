@@ -1,5 +1,14 @@
+<div class="container-fluid px-0" *ngIf="pageBanner">
+  <img
+    [src]="imageBaseUrl + pageBanner"
+    [alt]="title || 'Page Banner'"
+    class="img-fluid w-100 page-banner"
+  />
+</div>
 
 <section class="page-content">
+
+
   <div class="container">
 
     <!-- Page Title -->

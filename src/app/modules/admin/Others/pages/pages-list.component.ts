@@ -412,6 +412,12 @@ export class PagesComponent implements OnInit {
 
   onSubmit(formData: any): void {
 
+
+    console.log('Complete submitted form:', formData);
+  console.log('Banner value:', formData.page_banner);
+  console.log('Banner type:', typeof formData.page_banner);
+  console.log('Is File:', formData.page_banner instanceof File);
+
     const payload = new FormData();
 
     // ==============================
@@ -477,20 +483,29 @@ export class PagesComponent implements OnInit {
     // Page type
     // ==============================
 
-    payload.append(
-      'page_type',
-      String(formData.page_type ?? 1)
-    );
+    // payload.append(
+    //   'page_type',
+    //   String(formData.page_type ?? 1)
+    // );
 
     // ==============================
     // Page Banner
     // ==============================
 
-    if (formData.page_banner instanceof File) {
-      payload.append('page_banner', formData.page_banner);
+    // if (formData.page_banner instanceof File) {
+    //   payload.append('page_banner', formData.page_banner);
+    // }
+
+    const banner = formData.page_banner;
+
+    console.log('Page banner on submit:', banner);
+    console.log('Is File:', banner instanceof File);
+
+    if (banner instanceof File) {
+      payload.append('page_banner', banner, banner.name);
+    } else {
+      console.warn('No new banner file selected:', banner);
     }
-
-
 
     // ==============================
     // Meta - English

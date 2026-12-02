@@ -66,6 +66,7 @@ loadPage(pageId: number, languageId: number): void {
 
   this.pageService.getPage(pageId, languageId).subscribe({
     next: (res: any) => {     
+      console.log("PAGE DATA=======",res);
 
       if (res?.success && res?.data) {
          this.pageData = {

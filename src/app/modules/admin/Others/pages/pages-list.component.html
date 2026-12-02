@@ -24,6 +24,7 @@
     [title]="isEditMode ? 'Edit Page' : 'Create Page'"
     [schema]="pageSchema"
     [initialValue]="formInitialData"
+    [isEditMode]="isEditMode"
     size="xl"
     (submitForm)="onSubmit($event)"
     (modalClosed)="onModalClosed()">

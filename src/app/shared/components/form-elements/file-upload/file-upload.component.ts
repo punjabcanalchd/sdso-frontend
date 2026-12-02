@@ -568,10 +568,28 @@ export class FileUploadComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.fileErrorMessage = null;
+    // Check dimensions before accepting the file
+    if (this.requiredWidth && this.requiredHeight) {
+      this.validateImageDimensions(file, input);
+      return;
+    }
+
+    // Accept file when dimension validation is not required
+    this.removeError('imageDimensions');
+
     this.control.setValue(file);
     this.control.markAsDirty();
     this.control.markAsTouched();
+
     this.setFilePreview(file);
+    this.cdr.detectChanges();
+
+
+    // this.fileErrorMessage = null;
+    // this.control.setValue(file);
+    // this.control.markAsDirty();
+    // this.control.markAsTouched();
+    // this.setFilePreview(file);
 
     if (this.requiredWidth && this.requiredHeight) {
       this.validateImageDimensions(file, input);
@@ -622,61 +640,143 @@ export class FileUploadComponent implements OnInit, OnChanges, OnDestroy {
   // IMAGE DIMENSION VALIDATION
   // =========================================================
 
+  // private validateImageDimensions(file: File, input: HTMLInputElement): void {
+  //   if (!file.type.startsWith('image/')) {
+  //     return;
+  //   }
+
+  //   const image = new Image();
+  //   const objectUrl = URL.createObjectURL(file);
+
+  //   image.onload = () => {
+  //     URL.revokeObjectURL(objectUrl);
+
+  //     if (this.requiredWidth && this.requiredHeight) {
+  //       const validDimensions =
+  //         image.width === this.requiredWidth &&
+  //         image.height === this.requiredHeight;
+
+  //       if (!validDimensions) {
+  //         this.control.setErrors({
+  //           ...(this.control.errors || {}),
+  //           imageDimensions: {
+  //             requiredWidth: this.requiredWidth,
+  //             requiredHeight: this.requiredHeight,
+  //             actualWidth: image.width,
+  //             actualHeight: image.height
+  //           }
+  //         });
+  //         this.control.markAsTouched();
+  //         this.control.markAsDirty();
+  //         return;
+  //       }
+  //     }
+
+  //     this.removeError('imageDimensions');
+  //     this.control.setValue(file);
+  //     this.control.markAsDirty();
+  //     this.control.markAsTouched();
+  //   };
+
+  //   image.onerror = () => {
+  //     URL.revokeObjectURL(objectUrl);
+  //     this.control.setErrors({
+  //       ...(this.control.errors || {}),
+  //       imageDimensions: {
+  //         requiredWidth: this.requiredWidth ?? 1366,
+  //         requiredHeight: this.requiredHeight ?? 350
+  //       }
+  //     });
+  //     input.value = '';
+  //     this.clearPreview();
+  //     this.control.markAsTouched();
+  //     this.control.markAsDirty();
+  //   };
+
+  //   image.src = objectUrl;
+  // }
+
+
   private validateImageDimensions(file: File, input: HTMLInputElement): void {
-    if (!file.type.startsWith('image/')) {
-      return;
-    }
 
-    const image = new Image();
-    const objectUrl = URL.createObjectURL(file);
+  if (!file.type.startsWith('image/')) {
+    this.fileErrorMessage = 'Please select a valid image file.';
+    this.control.setErrors({
+      ...(this.control.errors || {}),
+      validationMessage: this.fileErrorMessage
+    });
 
-    image.onload = () => {
-      URL.revokeObjectURL(objectUrl);
+    input.value = '';
+    this.control.markAsTouched();
+    this.control.markAsDirty();
+    this.cdr.detectChanges();
+    return;
+  }
 
-      if (this.requiredWidth && this.requiredHeight) {
-        const validDimensions =
-          image.width === this.requiredWidth &&
-          image.height === this.requiredHeight;
+  const image = new Image();
+  const objectUrl = URL.createObjectURL(file);
 
-        if (!validDimensions) {
-          this.control.setErrors({
-            ...(this.control.errors || {}),
-            imageDimensions: {
-              requiredWidth: this.requiredWidth,
-              requiredHeight: this.requiredHeight,
-              actualWidth: image.width,
-              actualHeight: image.height
-            }
-          });
-          this.control.markAsTouched();
-          this.control.markAsDirty();
-          return;
-        }
-      }
+  image.onload = () => {
+    URL.revokeObjectURL(objectUrl);
 
-      this.removeError('imageDimensions');
-      this.control.setValue(file);
-      this.control.markAsDirty();
-      this.control.markAsTouched();
-    };
+    const validDimensions =
+      image.width === this.requiredWidth &&
+      image.height === this.requiredHeight;
 
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
+    if (!validDimensions) {
+
       this.control.setErrors({
         ...(this.control.errors || {}),
         imageDimensions: {
-          requiredWidth: this.requiredWidth ?? 1366,
-          requiredHeight: this.requiredHeight ?? 350
+          requiredWidth: this.requiredWidth,
+          requiredHeight: this.requiredHeight,
+          actualWidth: image.width,
+          actualHeight: image.height
         }
       });
+
       input.value = '';
-      this.clearPreview();
       this.control.markAsTouched();
       this.control.markAsDirty();
-    };
 
-    image.src = objectUrl;
-  }
+      this.cdr.detectChanges();
+      return;
+    }
+
+    // Image dimensions are correct
+    this.removeError('imageDimensions');
+    this.removeError('validationMessage');
+
+    this.fileErrorMessage = null;
+
+    this.control.setValue(file);
+    this.control.markAsDirty();
+    this.control.markAsTouched();
+
+    this.setFilePreview(file);
+    this.cdr.detectChanges();
+  };
+
+  image.onerror = () => {
+    URL.revokeObjectURL(objectUrl);
+
+    this.control.setErrors({
+      ...(this.control.errors || {}),
+      imageDimensions: {
+        requiredWidth: this.requiredWidth,
+        requiredHeight: this.requiredHeight
+      }
+    });
+
+    input.value = '';
+    this.control.markAsTouched();
+    this.control.markAsDirty();
+
+    this.cdr.detectChanges();
+  };
+
+  image.src = objectUrl;
+}
 
   private removeError(errorKey: string): void {
     const errors = this.control.errors;

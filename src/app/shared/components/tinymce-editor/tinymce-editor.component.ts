@@ -36,6 +36,8 @@ import 'tinymce/plugins/preview';
 import 'tinymce/plugins/help';
 import 'tinymce/plugins/wordcount';
 
+// declare const tinymce:any;
+
 @Component({
   selector: 'app-tinymce-editor',
   standalone: true,
