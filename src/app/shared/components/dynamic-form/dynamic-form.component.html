@@ -5,7 +5,7 @@
   ]">
 
 
-  <app-wizard-stepper *ngIf="isWizard" [steps]="steps" [currentStep]="currentStep" i [canGoNext]="isCurrentStepValid()"
+  <app-wizard-stepper *ngIf="isWizard" [steps]="steps" [currentStep]="currentStep" [canGoNext]="isCurrentStepValid()"
     (next)="nextStep()" (prev)="prevStep()" (stepClick)="goToStep($event)">
   </app-wizard-stepper>
 
@@ -80,7 +80,6 @@
 
       <div  *ngIf="field.type === 'html'" 
             class="d-flex align-items-center gap-2"
-            /* [innerHTML]="field.html"  */
           >
           <div [innerHTML]="field.html"></div>
 
@@ -184,7 +183,7 @@
 
     <app-tinymce-editor
     *ngSwitchCase="'editor'"
-    [value]="form.get(field.name)?.value || ''"s
+    [value]="form.get(field.name)?.value || ''"
     (valueChange)="onEditorValueChange(field.name, $event)"> 
     </app-tinymce-editor>
 
@@ -352,6 +351,12 @@
   <div *ngIf="generalErrorMessage" class="alert alert-danger d-flex align-items-start gap-2 mt-4">
 
     <span>{{ generalErrorMessage }}</span>
+
+  </div>
+
+  <div *ngIf="showGeneralValidationError && !generalErrorMessage" class="alert alert-warning d-flex align-items-start gap-2 mt-4" role="alert">
+
+    <span>Please fill all required fields.</span>
 
   </div>
 

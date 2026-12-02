@@ -9,23 +9,23 @@ export class FrontendPagesService {
   private api = inject(ApiService);
   private languageService = inject(LanguageService);
 
-  
+
   // getHomeSliders() {
   //   return this.api.get<any>('/front/sliders');
   // }
 
 
   getPage(pageId: number, languageId: number) {
-  return this.api.get<any>(
-    `/front/pages/${pageId}/${languageId}`
-  );
-}
+    return this.api.get<any>(
+      `/front/pages/${pageId}/${languageId}`
+    );
+  }
 
-  getNoticeboard(id: number, languageId: number) {
+  getNoticeboard(id: string | number, languageId: number) {
     return this.api.get<any>(
       `/front/noticeboard/${languageId}/${id}`
     );
- }
+  }
 
 
 }

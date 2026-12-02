@@ -75,6 +75,7 @@ const websiteChildren: Routes = [
   { path: 'pages/:pageId', component: FrontendPagesComponent },
 
   // Noticeboard
+  { path: 'noticeboard/:lang/:id', component: NoticeboardDetailComponent },
   { path: 'noticeboard/:id', component: NoticeboardDetailComponent },
   { path: ':lang/noticeboard/:id',component: NoticeboardDetailComponent },
 

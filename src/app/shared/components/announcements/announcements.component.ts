@@ -79,7 +79,7 @@ export class Announcements implements OnInit, OnDestroy {
     });
   }
 
-  getLocalizedRoute(route: string | null | undefined): string {
+  getLocalizedRoute(route: string | null | undefined, includeEnglishPrefix: boolean = false): string {
     if (!route) {
       return '/';
     }
@@ -87,7 +87,7 @@ export class Announcements implements OnInit, OnDestroy {
     const lang = this.languageService.getCurrentLang() || 'en';
     const cleanRoute = route.replace(/^\/+/, '');
 
-    if (lang === 'en') {
+    if (lang === 'en' && !includeEnglishPrefix) {
       return '/' + cleanRoute;
     }
 
@@ -118,9 +118,10 @@ export class Announcements implements OnInit, OnDestroy {
     if (isExternal && extUrl) {
       url = /^https?:\/\//i.test(extUrl) ? extUrl : '/' + extUrl.replace(/^\/+/, '');
     } else {
-      const targetPath = extUrl || item.url || (item.template_id ? `/noticeboard/${item.template_id}` : null);
+      const encodedId = item.public_id || item.template_id;
+      const targetPath = extUrl || item.url || (encodedId ? `/noticeboard/${encodedId}` : null);
       if (targetPath) {
-        route = this.getLocalizedRoute(targetPath);
+        route = this.getLocalizedRoute(targetPath, true);
         url = route;
       }
     }

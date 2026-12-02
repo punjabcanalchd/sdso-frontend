@@ -1,129 +1,119 @@
-
 <div class="container mt-4">
   <h3>{{ 'NOTICEBOARD.TITLE' | translate }}</h3>
   @if (loading) {
-    <div class="text-center py-4">
-      Loading noticeboard...
-    </div>
+  <div class="text-center py-4">
+    {{ 'HOME.LOADING' | translate }}
+  </div>
   }
 
   @else if (errorMessage) {
-    <div class="alert alert-danger">
-      {{ errorMessage }}
-    </div>
+  <div class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
   }
 
   @else if (categoryData) {
 
-    <div class="news_card">
+  <div class="news_card">
 
-      <ul class="nav nav-tabs justify-content-center nav-fill custom_tabs">
+    <ul class="nav nav-tabs justify-content-center nav-fill custom_tabs">
 
-        <li class="nav-item tab_item">
+      <li class="nav-item tab_item">
 
-          <a
-            style="text-decoration: none;"
-            [href]="'/noticeboard/' + categoryData.template_id">
+        <a class="text-decoration-none"
+          [routerLink]="getDetailRoute(categoryData.public_id || categoryData.template_id)">
 
-            <button
-              class="nav-link custom_tab_link"
-              [class.active]="cid === categoryData.template_id"
-              type="button">
+          <button class="nav-link custom_tab_link" [class.active]="cid === categoryData.template_id" type="button">
 
-              {{ getCategoryName() }}
+            {{ getCategoryName() }}
 
-            </button>
+          </button>
 
-          </a>
+        </a>
 
-        </li>
+      </li>
 
-      </ul>
+    </ul>
 
-      <div class="tab-content">
+    <div class="tab-content">
 
-        <div
-          class="tab-pane fade show active"
-          role="tabpanel">
+      <div class="tab-pane fade show active" role="tabpanel">
 
-          <div class="tab_content">
+        <div class="tab_content">
 
-            <div class="table-responsive">
+          <div class="table-responsive">
 
-              <table class="table custom_table">
+            <table class="table custom_table">
 
-                <thead>
-                  <tr>
-                      <th>{{ 'NOTICEBOARD.SERIAL_NO' | translate }}</th>
-                      <th>{{ 'NOTICEBOARD.DESCRIPTION' | translate }}</th>
-                      <th>{{ 'NOTICEBOARD.PUBLISH_DATE' | translate }}</th>
-                      <th>{{ 'NOTICEBOARD.DOWNLOAD' | translate }}</th>
-                  </tr>
-                </thead>
+              <thead>
+                <tr>
+                  <th>{{ 'NOTICEBOARD.SERIAL_NO' | translate }}</th>
+                  <th>{{ 'NOTICEBOARD.DESCRIPTION' | translate }}</th>
+                  <th>{{ 'NOTICEBOARD.PUBLISH_DATE' | translate }}</th>
+                  <th>{{ 'NOTICEBOARD.DOWNLOAD' | translate }}</th>
+                </tr>
+              </thead>
 
-                <tbody>
+              <tbody>
 
-                  @if (notificationArray[categoryData.template_id]?.length) {
+                @if (notificationArray[categoryData.template_id]?.length) {
 
-                    @for (
-                      nvalue of notificationArray[categoryData.template_id];
-                      track $index
-                    ) {
+                @for (
+                nvalue of notificationArray[categoryData.template_id];
+                track $index
+                ) {
 
-                      <tr>
+                <tr>
 
-                        <th scope="row">
-                          {{ $index + 1 }}
-                        </th>
+                  <th scope="row">
+                    {{ $index + 1 }}
+                  </th>
 
-                        <td class="notice-description-cell">
-                          <div class="notice-html-content text-break" [innerHTML]="(nvalue.description || nvalue.title || nvalue.message) | safeHtml"></div>
-                        </td>
+                  <td class="notice-description-cell">
+                    <div class="notice-html-content text-break"
+                      [innerHTML]="(nvalue.description || nvalue.title || nvalue.message) | safeHtml"></div>
+                  </td>
 
-                        <td>
-                          {{ nvalue.publish_date }}
-                        </td>
+                  <td>
+                    {{ nvalue.publish_date }}
+                  </td>
 
-                        <td>
+                  <td>
 
-                          @if (nvalue.upload_notice) {
+                    @if (nvalue.upload_notice) {
 
-                            <a
-                              [href]="'/attachments/noticeboard/' + nvalue.upload_notice"
-                              class="btn shadow-none download_btn"
-                              download>
-                              {{ 'NOTICEBOARD.DOWNLOAD' | translate }}
+                    <a [href]="nvalue.file_url || ('/attachments/noticeboard/' + nvalue.upload_notice)" target="_blank"
+                      rel="noopener noreferrer" class="btn shadow-none download_btn" download>
+                      {{ 'NOTICEBOARD.DOWNLOAD' | translate }}
 
-                              <!-- <img
+                      <!-- <img
                                 src="/images/download.svg"
                                 class="img-fluid"
                                 alt="Download"> -->
 
-                            </a>
-
-                          }
-
-                        </td>
-
-                      </tr>
+                    </a>
 
                     }
 
-                  } @else {
+                  </td>
 
-                    <tr>
-                      <td colspan="4" class="text-center">
-                        No records found.
-                      </td>
-                    </tr>
+                </tr>
 
-                  }
+                }
 
-                </tbody>
+                } @else {
 
-              </table>
+                <tr>
+                  <td colspan="4" class="text-center">
+                    {{ 'NOTICEBOARD.NO_RECORDS' | translate }}
+                  </td>
+                </tr>
 
-            </div>
+                }
+
+              </tbody>
+
+            </table>
 
           </div>
 
@@ -132,6 +122,8 @@
       </div>
 
     </div>
+
+  </div>
 
   }
 

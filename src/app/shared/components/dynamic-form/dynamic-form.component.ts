@@ -108,6 +108,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   clearGlobalError(): void {
     // Clear only the global error
     this.generalErrorMessage = null;
+    this.showGeneralValidationError = false;
   }
 
   ngOnInit() {
@@ -351,7 +352,7 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       return;
     }
 
-
+    this.showGeneralValidationError = false;
     const languageData = this.prepareLanguageData();
 
     // Send complete form data
