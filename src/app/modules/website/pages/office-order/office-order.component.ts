@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { NoticeService } from '../../../../shared/services/notice.services';
+
 import { DocumentListComponent, TableColumn } from '../../../../shared/components/document-list/document-list.component';
 import { BreadcrumbItem, BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb';
 
@@ -30,7 +30,7 @@ export class OfficeOrdersComponent implements OnInit {
     { key: 'fileUrl', label: 'Download', type: 'download', widthClass: 'col-2' }
   ];
 
-  private noticeService = inject(NoticeService);
+  // private noticeService = inject(NoticeService);
   
   documents: OfficeOrderItem[] = [];
 

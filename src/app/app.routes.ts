@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { QueryComponent } from './modules/website/pages/query/query.component';
+
 
 
 export const routes: Routes = [
@@ -22,4 +24,5 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./modules/website/website-module').then((m) => m.WebsiteModule),
   },
+
 ];

@@ -19,6 +19,6 @@ export class PageContentComponent {
 
   // Update this according to your Laravel storage URL.
 
-    imageBaseUrl = environment.baseUrl+'/storage/';
+    imageBaseUrl = environment.uploadUrl+'/';
 
 }

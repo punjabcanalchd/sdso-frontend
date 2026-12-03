@@ -31,6 +31,9 @@ import { NoticeboardDetailComponent } from './pages/noticeboard-detail/noticeboa
 import { GalleryPageComponent } from './pages/gallery/gallery.component';
 
 import { LanguageGuard } from '../../core/guards/language.guard';
+import { QueryComponent } from './pages/query/query.component';
+
+
 
 const websiteChildren: Routes = [
 
@@ -40,6 +43,7 @@ const websiteChildren: Routes = [
   { path: 'faq', component: FaqComponent },
   { path: 'act-rules', component: ActRulesComponent },
   { path: 'contact', component: ContactComponent },
+  { path: 'query', component: QueryComponent, title: 'Submit Query – SDSO' },
   { path: 'screen-reader', component: ScreenReaderComponent },
   { path: 'rti', component: RtiComponent },
   { path: 'events', component: AuthorityEventComponent },
