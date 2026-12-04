@@ -10,11 +10,13 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { FrontendPagesService } from '../../../modules/website/pages/frontend-pages/frontend-pages.service';
 import { environment } from '../../../../environments/environment';
 import { ApiService } from '../../../core/services/api.service';
 import { LoaderService } from '../../../core/services/loader.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 
 interface BannerSlide {
@@ -42,9 +44,13 @@ export class BannerSlider implements OnInit, OnDestroy {
   isLoading = false;
 
   slides: BannerSlide[] = [];
+  private rawImages: any[] = [];
+  private hasLoadedSliders = false;
+  private langSubscription?: Subscription;
   private api = inject(ApiService);
 
   private loaderService = inject(LoaderService);
+  private languageService = inject(LanguageService);
   private pendingBannerImages = 0;
   private bannerLoaderActive = false;
 
@@ -59,10 +65,22 @@ export class BannerSlider implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.loadHomeSliders();
+    this.langSubscription = this.languageService.currentLang$.subscribe((lang) => {
+      if (!this.hasLoadedSliders) {
+        this.hasLoadedSliders = true;
+        this.loadHomeSliders(lang);
+        return;
+      }
+
+      if (this.rawImages.length > 0) {
+        this.slides = this.mapSlides(this.rawImages, lang);
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   ngOnDestroy(): void {
+      this.langSubscription?.unsubscribe();
       this.stopAutoPlay();
       this.finishBannerLoading();
   }
@@ -126,9 +144,9 @@ export class BannerSlider implements OnInit, OnDestroy {
 //   });
 
 // }
-loadHomeSliders(): void {
+loadHomeSliders(lang?: string): void {
 
-  const currentLanguage = localStorage.getItem('user_lang') || 'en';
+  const currentLanguage = lang || this.languageService.getCurrentLang() || localStorage.getItem('user_lang') || 'en';
 
   // Keep loader active until all banner images finish loading
   this.loaderService.show('Loading banners...');
@@ -139,29 +157,11 @@ loadHomeSliders(): void {
     next: (res: any) => {
 
       const images = res.data?.sliders?.results || [];
+      const activeLanguage = this.languageService.getCurrentLang() || currentLanguage;
 
+      this.rawImages = images;
       this.pendingBannerImages = images.length;
-
-      this.slides = images.map((item: any) => ({
-
-        id: item.id,
-
-        imageUrl: this.getImageUrl(item.image_name),
-
-        altText: currentLanguage === 'pb'
-          ? (item.title_pb || item.title_en || 'SDSO Banner')
-          : (item.title_en || item.title_pb || 'SDSO Banner'),
-
-        title: currentLanguage === 'pb'
-          ? (item.title_pb || item.title_en || '')
-          : (item.title_en || item.title_pb || ''),
-
-        subtitle: '',
-
-        ctaLabel: item.link ? 'Read More' : '',
-        ctaUrl: item.link || ''
-
-      }));
+      this.slides = this.mapSlides(images, activeLanguage);
 
       this.currentIndex = 0;
 
@@ -185,12 +185,33 @@ loadHomeSliders(): void {
 
       console.error('Home API Error:', err);
 
+      this.rawImages = [];
       this.slides = [];
 
       this.finishBannerLoading();
 
     }
 
+  });
+}
+
+private mapSlides(images: any[], lang: string): BannerSlide[] {
+  return images.map((item: any) => {
+    const englishTitle = (item.title || item.title_en || '').trim();
+    const punjabiTitle = (item.title_pb || '').trim();
+    const localizedTitle = lang === 'pb'
+      ? (punjabiTitle || englishTitle)
+      : (englishTitle || punjabiTitle);
+
+    return {
+      id: item.id,
+      imageUrl: this.getImageUrl(item.image_name),
+      altText: localizedTitle || 'SDSO Banner',
+      title: localizedTitle,
+      subtitle: '',
+      ctaLabel: item.link ? 'Read More' : '',
+      ctaUrl: item.link || ''
+    };
   });
 }
 
