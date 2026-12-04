@@ -1,6 +1,7 @@
 import { FormSchema } from './../../../../core/models/form-schema.model';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { DynamicFormComponent } from '../../../../shared/components/dynamic-form/dynamic-form.component';
 import { querySchema } from './query-form.schema';
@@ -13,6 +14,7 @@ import { LoaderService } from '../../../../core/services/loader.service';
   standalone: true,
   imports: [
     CommonModule,
+    TranslatePipe,
     DynamicFormComponent
   ],
   templateUrl: './query.component.html',
@@ -22,10 +24,16 @@ export class QueryComponent {
 
   private apiService = inject(ApiService);
   private loaderService = inject(LoaderService);
+  private translate = inject(TranslateService);
 
   querySchema: FormSchema = querySchema;
 
   isSubmitting = false;
+
+  private getTranslatedText(key: string, fallback: string): string {
+    const translated = this.translate.instant(key);
+    return translated && translated !== key ? translated : fallback;
+  }
 
   /**
    * Submit query form.
@@ -47,7 +55,9 @@ export class QueryComponent {
 
     this.isSubmitting = true;
 
-    this.loaderService.show('Submitting your query...');
+    this.loaderService.show(
+      this.getTranslatedText('QUERY.SUBMITTING', 'Submitting your query...')
+    );
 
     this.apiService.post('/front/query', payload)
       .pipe(
@@ -61,7 +71,12 @@ export class QueryComponent {
 
           if (response.success) {
 
-            alert(response.message || 'Your query has been submitted successfully.');
+            alert(
+              this.getTranslatedText(
+                'QUERY.SUBMIT_SUCCESS',
+                response.message || 'Your query has been submitted successfully.'
+              )
+            );
 
             // Reset form after successful submission
             // See note below for reset implementation.
@@ -74,7 +89,10 @@ export class QueryComponent {
 
           const message =
             error.error?.message ||
-            'Unable to submit your query. Please try again.';
+            this.getTranslatedText(
+              'QUERY.SUBMIT_ERROR',
+              'Unable to submit your query. Please try again.'
+            );
 
           alert(message);
         }

@@ -5,7 +5,7 @@ export const querySchema: FormSchema = {
 
 //   layoutStyle: 'popup',
 
-  submitLabel: 'Submit Query',
+  submitLabel: 'QUERY.SUBMIT',
 
   submitIcon: 'bi bi-send',
 
@@ -21,14 +21,14 @@ export const querySchema: FormSchema = {
       name: 'query_heading',
       label: '',
       type: 'html',
-      html: '<div class="font_color fw-bold text-uppercase small">Query Information</div>'
+      text: 'QUERY.INFO_HEADING'
     },
 
     {
       type: 'text',
       name: 'name',
-      label: 'Full Name',
-      placeholder: 'Enter your full name',
+      label: 'QUERY.FULL_NAME',
+      placeholder: 'QUERY.ENTER_FULL_NAME',
       className: 'col-md-6',
       required: true
     },
@@ -36,8 +36,8 @@ export const querySchema: FormSchema = {
     {
       type: 'email',
       name: 'email',
-      label: 'Email Address',
-      placeholder: 'Enter your email address',
+      label: 'QUERY.EMAIL',
+      placeholder: 'QUERY.ENTER_EMAIL',
       className: 'col-md-6',
       required: true
     },
@@ -45,8 +45,8 @@ export const querySchema: FormSchema = {
     {
       type: 'text',
       name: 'mobile',
-      label: 'Mobile Number',
-      placeholder: 'Enter your mobile number',
+      label: 'QUERY.MOBILE',
+      placeholder: 'QUERY.ENTER_MOBILE',
       className: 'col-md-6',
       required: true,
       validators: [
@@ -57,24 +57,24 @@ export const querySchema: FormSchema = {
     {
       type: 'text',
       name: 'subject',
-      label: 'Subject',
-      placeholder: 'Enter query subject',
+      label: 'QUERY.SUBJECT',
+      placeholder: 'QUERY.ENTER_SUBJECT',
       className: 'col-md-6'
     },
 
     {
       type: 'textarea',
       name: 'address',
-      label: 'Address',
-      placeholder: 'Enter your address',
+      label: 'QUERY.ADDRESS',
+      placeholder: 'QUERY.ENTER_ADDRESS',
       className: 'col-md-12'
     },
 
     {
       type: 'textarea',
       name: 'details',
-      label: 'Query Details',
-      placeholder: 'Enter your query details',
+      label: 'QUERY.DETAILS',
+      placeholder: 'QUERY.ENTER_DETAILS',
       className: 'col-md-12'
     }
 

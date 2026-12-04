@@ -81,7 +81,12 @@
       <div  *ngIf="field.type === 'html'" 
             class="d-flex align-items-center gap-2"
           >
-          <div [innerHTML]="field.html"></div>
+          <div *ngIf="field.text; else rawHtmlBlock" class="font_color fw-bold text-uppercase small">
+            {{ field.text | translate }}
+          </div>
+          <ng-template #rawHtmlBlock>
+            <div [innerHTML]="field.html"></div>
+          </ng-template>
 
 
           <span
@@ -125,7 +130,7 @@
           <!-- EMAIL -->
           <input *ngSwitchCase="'email'" appClearGlobalErrorOnFocus type="email" class="form-control"
             [ngClass]="field.inputClass || ''" [formControlName]="field.name" [readOnly]="isReadOnly(field)"
-            [placeholder]="field.placeholder || ''" />
+            [placeholder]="field.placeholder ? (field.placeholder | translate) : ''" />
         </div>
 
         <!-- PASSWORD -->
@@ -177,7 +182,8 @@
        
 
         <!-- TEXTAREA -->
-        <textarea *ngSwitchCase="'textarea'" class="form-control" rows="3" [formControlName]="field.name">
+        <textarea *ngSwitchCase="'textarea'" class="form-control" rows="3" [formControlName]="field.name"
+          [placeholder]="field.placeholder ? (field.placeholder | translate) : ''">
       </textarea>
 
 
@@ -356,7 +362,7 @@
 
   <div *ngIf="showGeneralValidationError && !generalErrorMessage" class="alert alert-warning d-flex align-items-start gap-2 mt-4" role="alert">
 
-    <span>Please fill all required fields.</span>
+    <span>{{ (('FORM.FILL_REQUIRED_FIELDS' | translate) !== 'FORM.FILL_REQUIRED_FIELDS') ? ('FORM.FILL_REQUIRED_FIELDS' | translate) : 'Please fill all required fields.' }}</span>
 
   </div>
 
@@ -432,7 +438,7 @@
 
     <i *ngIf="schema.submitIcon" [ngClass]="schema.submitIcon" class="me-2"></i>
 
-    {{ loading ? 'Processing...' : ((schema.submitLabel || 'Submit') | translate) }}
+    {{ loading ? ((('FORM.PROCESSING' | translate) !== 'FORM.PROCESSING') ? ('FORM.PROCESSING' | translate) : 'Processing...') : ((schema.submitLabel || 'Submit') | translate) }}
   </ng-template>
 
   <!-- FOOTER -->
