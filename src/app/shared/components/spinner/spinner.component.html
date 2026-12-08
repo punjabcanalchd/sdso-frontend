@@ -1,3 +1,4 @@
+
 @if (loaderService.isLoading()) {
   <div
     class="loader-overlay"
@@ -8,14 +9,12 @@
 
     <div class="loader-container">
 
+      <!-- Dolphin GIF Loader -->
       <div class="loader-animation">
-        <div class="loader-ring ring-one"></div>
-        <div class="loader-ring ring-two"></div>
-        <div class="loader-ring ring-three"></div>
-
-        <div class="loader-center">
-          <span class="loader-dot"></span>
-        </div>
+        <img
+          src="assets/images/front/loader.gif"
+          alt="Loading..."
+          class="loader-gif">
       </div>
 
       @if (loaderService.message()) {
@@ -23,10 +22,6 @@
           <h6 class="loader-title">
             {{ loaderService.message() }}
           </h6>
-
-          <div class="loader-subtitle">
-            <!-- Please wait while we process your request -->
-          </div>
         </div>
       }
 

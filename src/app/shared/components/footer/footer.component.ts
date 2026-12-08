@@ -115,6 +115,7 @@ export class FooterComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (res) => {
         this.isLoading = false;
         const data = res?.data?.footer || res?.data;
+        console.log('Dynamic footer data loaded:', data);
         if (data) {
           this.columns = data.columns || [];
           this.topLinks = data.top_links || [];
@@ -199,5 +200,21 @@ export class FooterComponent implements OnInit, AfterViewInit, OnDestroy {
       cancelAnimationFrame(this.autoScrollId);
       this.autoScrollId = null;
     }
+  }
+
+  get columnsWithLinks() {
+    return this.columns?.filter(col => col.links?.length > 0) || [];
+  }
+
+  get dynamicColumnClass(): string {
+    const totalColumns = this.columnsWithLinks.length + 1; // +1 for Site Statistics
+
+    if (totalColumns === 1) return 'col-lg-12';
+    if (totalColumns === 2) return 'col-lg-6';
+    if (totalColumns === 3) return 'col-lg-4';
+    if (totalColumns === 4) return 'col-lg-3';
+    if (totalColumns === 5) return 'col-lg-2';
+
+    return 'col-lg-2';
   }
 }

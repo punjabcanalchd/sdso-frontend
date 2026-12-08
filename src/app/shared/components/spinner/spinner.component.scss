@@ -1,3 +1,4 @@
+
 .loader-overlay {
   position: fixed;
   inset: 0;
@@ -7,67 +8,29 @@
   justify-content: center;
   align-items: center;
 
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.65);
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .loader-container {
   width: 300px;
-  padding: 35px 25px;
+  padding: 25px;
   text-align: center;
 }
 
 .loader-animation {
-  position: relative;
-  width: 85px;
-  height: 85px;
-  margin: 0 auto 22px;
-}
-
-.loader-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 3px solid transparent;
-}
-
-.ring-one {
-  border-top-color: #2563eb;
-  border-right-color: #2563eb;
-  animation: rotate 1.2s linear infinite;
-}
-
-.ring-two {
-  inset: 9px;
-  border-bottom-color: #06b6d4;
-  border-left-color: #06b6d4;
-  animation: rotate-reverse 1.6s linear infinite;
-}
-
-.ring-three {
-  inset: 19px;
-  border-top-color: #6366f1;
-  animation: rotate 1s linear infinite;
-}
-
-.loader-center {
-  position: absolute;
-  inset: 30px;
-
   display: flex;
-  align-items: center;
   justify-content: center;
-
-  border-radius: 50%;
-  background: linear-gradient(135deg, #2563eb, #06b6d4);
-
-  box-shadow: 0 0 20px rgba(37, 99, 235, 0.3);
+  align-items: center;
+  margin: 0 auto 15px;
 }
 
-.loader-dot {
-  width: 9px;
-  height: 9px;
-  animation: pulse 1s ease-in-out infinite;
+.loader-gif {
+  width: 150px;
+  height: 110px;
+  object-fit: contain;
 }
 
 .loader-title {
@@ -77,45 +40,19 @@
   font-weight: 700;
 }
 
-.loader-subtitle {
-  color: #64748b;
-  font-size: 12px;
-}
-
-@keyframes rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes rotate-reverse {
-  to {
-    transform: rotate(-360deg);
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(0.7);
-    opacity: 0.6;
-  }
-
-  50% {
-    transform: scale(1.2);
-    opacity: 1;
-  }
-}
-
 @media (max-width: 576px) {
   .loader-container {
     width: 270px;
-    padding: 28px 20px;
+  }
+
+  .loader-gif {
+    width: 125px;
+    height: 95px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-ring,
-  .loader-dot {
+  .loader-gif {
     animation: none;
   }
 }

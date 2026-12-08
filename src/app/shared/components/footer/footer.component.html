@@ -5,119 +5,76 @@
     <div class="container">
 
       <div class="row text-center">
+  <!-- Dynamic Category Columns -->
+  @for (col of columnsWithLinks; track col.title) {
+    <div [class]="dynamicColumnClass + ' col-md-4 mb-3'">
+      <h5
+        class="text-warning fw-bold text-uppercase border-bottom border-secondary pb-3 mb-4">
+        {{ col.title }}
+      </h5>
 
-        <!-- Dynamic Category Columns -->
-        @for (col of columns; track col.title) {
-        <div class="col-lg-4 col-md-4 mb-4">
-          <h5
-            class="text-warning fw-bold justify-content-between align-items-center text-uppercase border-bottom border-secondary pb-3 mb-4">
-            {{ col.title }}
-          </h5>
-
-          <ul class="list-unstyled mb-0">
-            @for (link of col.links; track link.label) {
-            <li class="mb-2">
-              @if (link.external) {
-              <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none">
+      <ul class="list-unstyled mb-0">
+        @for (link of col.links; track link.label) {
+          <li class="mb-2">
+            @if (link.external) {
+              <a [href]="link.url" target="_blank" rel="noopener noreferrer"
+                class="text-white text-decoration-none">
                 {{ link.label }}
-                <i class="bi bi-box-arrow-up-right small ms-1 opacity-75" aria-hidden="true"></i>
+                <i class="bi bi-box-arrow-up-right small ms-1 opacity-75"
+                  aria-hidden="true"></i>
               </a>
-              } @else {
+            } @else {
               <a [routerLink]="link.url" class="text-white text-decoration-none">
                 {{ link.label }}
               </a>
-              }
-            </li>
             }
-          </ul>
-        </div>
+          </li>
         }
+      </ul>
+    </div>
+  }
 
-        <!-- GIGW Policies / Top Links Column -->
-        <div class="col-lg-4 col-md-4 mb-4">
-          <h5 class="text-warning fw-bold text-uppercase border-bottom border-secondary pb-3 mb-4">
-            {{ topLinksTitle }}
-          </h5>
+  <!-- Site Statistics -->
+  <div [class]="dynamicColumnClass + ' col-md-4 mb-3'">
+    <h5 class="text-warning fw-bold text-uppercase border-bottom border-secondary pb-3 mb-4">
+      <i class="bi bi-bar-chart-fill me-2" aria-hidden="true"></i>
+      {{ 'FOOTER.SITE_STATISTICS' | translate }}
+    </h5>
 
-          <ul class="list-unstyled mb-0">
-            @for (link of topLinks; track link.label) {
-            <li class="mb-2">
-              @if (link.external) {
-              <a [href]="link.url" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none">
-                {{ link.label }}
-                <i class="bi bi-box-arrow-up-right small ms-1 opacity-75" aria-hidden="true"></i>
-              </a>
-              } @else {
-              <a [routerLink]="link.url" class="text-white text-decoration-none">
-                {{ link.label }}
-              </a>
-              }
-            </li>
-            }
-          </ul>
+    <div class="stats-container mx-auto">
+      <div class="stats-item mb-4">
+        <div class="stats-icon">
+          <i class="bi bi-people-fill fs-4 text-warning" aria-hidden="true"></i>
         </div>
-
-        <div class="col-lg-4 col-md-4 mb-4">
-          <h5 class="text-warning fw-bold text-uppercase border-bottom border-secondary pb-3 mb-4">
-            <i class="bi bi-bar-chart-fill me-2" aria-hidden="true"></i>
-            {{ 'FOOTER.SITE_STATISTICS' | translate }}
-          </h5>
-
-          <!-- Centered Site Statistics Container -->
-          <div class="stats-container mx-auto">
-            <!-- Total Visitors -->
-            <div class="stats-item mb-4">
-              <div class="stats-icon">
-                <i class="bi bi-people-fill fs-4 text-warning" aria-hidden="true"></i>
-              </div>
-              <div class="stats-text">
-                <div class="stats-label">
-                  {{ 'FOOTER.TOTAL_VISITORS' | translate }}
-                </div>
-                <div class="stats-value fs-5">
-                  {{ stats.totalVisitors || '—' }}
-                </div>
-              </div>
-            </div>
-
-            <!-- Last Updated -->
-            <div class="stats-item">
-              <div class="stats-icon">
-                <i class="bi bi-calendar-check-fill fs-4 text-warning" aria-hidden="true"></i>
-              </div>
-              <div class="stats-text">
-                <div class="stats-label">
-                  {{ 'FOOTER.LAST_UPDATED' | translate }}
-                </div>
-                <div class="stats-value">
-                  {{ stats.lastUpdated || '—' }}
-                </div>
-              </div>
-            </div>
+        <div class="stats-text">
+          <div class="stats-label">
+            {{ 'FOOTER.TOTAL_VISITORS' | translate }}
+          </div>
+          <div class="stats-value fs-5">
+            {{ stats.totalVisitors || '—' }}
           </div>
         </div>
-
       </div>
+
+      <div class="stats-item">
+        <div class="stats-icon">
+          <i class="bi bi-calendar-check-fill fs-4 text-warning" aria-hidden="true"></i>
+        </div>
+        <div class="stats-text">
+          <div class="stats-label">
+            {{ 'FOOTER.LAST_UPDATED' | translate }}
+          </div>
+          <div class="stats-value">
+            {{ stats.lastUpdated || '—' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
     </div>
   </div>
-
-  <!-- ── SITE STATISTICS: Horizontal Bar Directly Above Logos ── -->
-  <!-- <div class="border-top border-secondary border-opacity-25 py-3 bg-dark bg-opacity-25">
-    <div class="container">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-        <div class="small fw-semibold text-white">
-          <span>{{ isPb ? 'ਕੁੱਲ ਵਿਜ਼ਿਟਰ' : 'Total Visitors' }} :</span>
-          <span class="text-warning ms-2 fw-bold fs-6">{{ stats.totalVisitors || '—' }}</span>
-        </div>
-        <div class="small fw-semibold text-white">
-          <span>{{ isPb ? 'ਆਖਰੀ ਅੱਪਡੇਟ' : 'Last Updated' }} :</span>
-          <span class="text-warning ms-2 fw-bold">{{ stats.lastUpdated || '—' }}</span>
-        </div>
-      </div>
-    </div>
-  </div> -->
-
 
   <!-- ── MIDDLE SECTION: Partner logos — continuous scroll ── -->
   <div class="gov-footer-partners" aria-labelledby="partners-heading">
