@@ -130,7 +130,7 @@ export class MenuManagementComponent implements OnInit, OnDestroy {
         name: 'link_type',
         label: 'Link Type',
         type: 'select',
-        required: true,
+        // required: true,
         options: [
           { label: 'Please select Link Type', value: '' },
           { label: 'Page', value: 0 },
@@ -145,7 +145,7 @@ export class MenuManagementComponent implements OnInit, OnDestroy {
         name: 'page_id',
         label: 'Page',
         type: 'select',
-        required: true,
+        // required: true,
         options: [{ label: 'Please select Page', value: '' }],
         className: 'col-md-6 ps-4 mt-0 pt-3',
         visibleWhen: {
@@ -454,62 +454,223 @@ export class MenuManagementComponent implements OnInit, OnDestroy {
         });
       }
     }
-    else if (event.action === 'toggle_status') {
-      const newStatus = (event.row.status == 1 || event.row.status === true || event.row.status === '1') ? 0 : 1;
-      this.api.post(`/admin/menus/${event.row.public_id}/status`, { status: newStatus }).subscribe(() => {
-        this.toast.show('success', newStatus === 1 ? 'Menu status is now Active!' : 'Menu status is now InActive!');
-        this.fetchMenus();
-      });
-    }
+  else if (event.action === 'toggle_status') {
+        this.updateMenuStatus(
+          event.row.id || event.row.public_id,
+          event.row.status
+        );
+}
+  // console.log('Full Row:', event.row);
+  // console.log('Encrypted public_id:', event.row.menu_id);
+  // console.log('Current Status:', event.row.status);
+
+  // const newStatus =
+  //   (event.row.status == 1 ||
+  //    event.row.status === true ||
+  //    event.row.status === '1') ? 0 : 1;
+
+  // console.log('New Status:', newStatus);
+
+  // this.api.post(
+  //   `/admin/menus/${encodeURIComponent(event.row.menu_id)}/status`,
+  //   { status: newStatus }
+  // ).subscribe({
+  //   next: (res: any) => {
+  //     console.log('Status API Response:', res);
+
+  //     this.toast.show(
+  //       'success',
+  //       newStatus === 1 ? 'Menu status is now Active!' : 'Menu status is now Inactive!'
+  //     );
+
+  //     this.fetchMenus();
+  //   },
+  //   error: (err) => {
+  //     console.error('Status API Error:', err);
+  //     this.toast.show('error', err.error?.message || 'Status update failed');
+  //   }
+  // });
+
   }
 
-  handleFormSubmit(event: any) {
-    let payload = { ...(event.formValue ? event.formValue : event) };
+handleFormSubmit(event: any) {
 
-    payload.status = payload.status ? 1 : 0;
-    payload.parent_id = payload.parent_id ? Number(payload.parent_id) : null;
-    payload.sort_order = (payload.sort_order !== null && payload.sort_order !== undefined && payload.sort_order !== '') ? Number(payload.sort_order) : 0;
+  const payload = {
+    ...(event.formValue ? event.formValue : event)
+  };
 
-    if (payload.link_type !== '' && payload.link_type !== null && payload.link_type !== undefined) {
-      payload.link_type = Number(payload.link_type);
-    } else {
-      payload.link_type = null;
-    }
+  payload.status = payload.status ? 1 : 0;
 
-    if (payload.link_type === 0) {
-      payload.page_id = payload.page_id ? Number(payload.page_id) : null;
-      payload.external_link = null;
-    } else if (payload.link_type === 3) {
-      payload.page_id = null;
-      payload.external_link = payload.category_link || null;
-    } else if (payload.link_type === 1 || payload.link_type === 2) {
-      payload.page_id = null;
-      payload.external_link = payload.external_link ? payload.external_link.trim() : null;
-    } else {
-      payload.page_id = null;
-      payload.external_link = null;
-    }
+  payload.parent_id = payload.parent_id
+    ? Number(payload.parent_id)
+    : null;
 
-    delete payload.category_link;
-    delete payload.parent_id_pb;
-    delete payload.same_as_english;
+  payload.sort_order =
+    payload.sort_order !== null &&
+    payload.sort_order !== undefined &&
+    payload.sort_order !== ''
+      ? Number(payload.sort_order)
+      : 0;
 
-    const apiCall = this.isEditMode
-      ? this.api.post(`/admin/menus/${this.editingMenuId}/update`, payload)
-      : this.api.post('/admin/menus', payload);
-    apiCall.subscribe({
-      next: () => {
-        this.toast.show('success', 'Menu saved successfully!');
-        this.fetchMenus();
-        this.fetchParentMenus();
-
-        this.menuModal.close();
-
-      },
-      error: (err) => {
-        const backendMessage = err.error?.message || 'Failed to save menu. Please check the fields.';
-        this.toast.show('error', backendMessage);
-      }
-    });
+  if (payload.link_type !== '' &&
+      payload.link_type !== null &&
+      payload.link_type !== undefined) {
+    payload.link_type = Number(payload.link_type);
+  } else {
+    payload.link_type = null;
   }
+
+  if (payload.link_type === 0) {
+    payload.page_id = payload.page_id ? Number(payload.page_id) : null;
+    payload.external_link = null;
+
+  } else if (payload.link_type === 3) {
+    payload.page_id = null;
+    payload.external_link = payload.category_link || null;
+
+  } else if (payload.link_type === 1 || payload.link_type === 2) {
+    payload.page_id = null;
+    payload.external_link = payload.external_link
+      ? payload.external_link.trim()
+      : null;
+
+  } else {
+    payload.page_id = null;
+    payload.external_link = null;
+  }
+
+  delete payload.category_link;
+  delete payload.parent_id_pb;
+  delete payload.same_as_english;
+
+  const apiCall = this.isEditMode
+    ? this.api.post(
+        `/admin/menus/${encodeURIComponent(String(this.editingMenuId))}/update`,
+        payload
+      )
+    : this.api.post('/admin/menus', payload);
+
+  apiCall.subscribe({
+
+    next: (res: any) => {
+
+      this.toast.show(
+        'success',
+        res.message || 'Menu saved successfully!'
+      );
+
+      this.fetchMenus();
+      this.fetchParentMenus();
+
+      this.menuModal.close();
+    },
+
+    error: (err) => {
+
+      console.error('Menu save error:', err);
+
+      const backendMessage =
+        err.error?.message ||
+        'Failed to save menu. Please check the fields.';
+
+      this.toast.show('error', backendMessage);
+    }
+  });
+}
+
+
+  // handleFormSubmit(event: any) {
+  //   let payload = { ...(event.formValue ? event.formValue : event) };
+
+  //   payload.status = payload.status ? 1 : 0;
+  //   payload.parent_id = payload.parent_id ? Number(payload.parent_id) : null;
+  //   payload.sort_order = (payload.sort_order !== null && payload.sort_order !== undefined && payload.sort_order !== '') ? Number(payload.sort_order) : 0;
+
+  //   if (payload.link_type !== '' && payload.link_type !== null && payload.link_type !== undefined) {
+  //     payload.link_type = Number(payload.link_type);
+  //   } else {
+  //     payload.link_type = null;
+  //   }
+
+  //   if (payload.link_type === 0) {
+  //     payload.page_id = payload.page_id ? Number(payload.page_id) : null;
+  //     payload.external_link = null;
+  //   } else if (payload.link_type === 3) {
+  //     payload.page_id = null;
+  //     payload.external_link = payload.category_link || null;
+  //   } else if (payload.link_type === 1 || payload.link_type === 2) {
+  //     payload.page_id = null;
+  //     payload.external_link = payload.external_link ? payload.external_link.trim() : null;
+  //   } else {
+  //     payload.page_id = null;
+  //     payload.external_link = null;
+  //   }
+
+  //   delete payload.category_link;
+  //   delete payload.parent_id_pb;
+  //   delete payload.same_as_english;
+
+  //   const apiCall = this.isEditMode
+  //     ? this.api.post(`/admin/menus/${this.editingMenuId}/update`, payload)
+  //     : this.api.post('/admin/menus', payload);
+  //   apiCall.subscribe({
+  //     next: () => {
+  //       this.toast.show('success', 'Menu saved successfully!');
+  //       this.fetchMenus();
+  //       this.fetchParentMenus();
+
+  //       this.menuModal.close();
+
+  //     },
+  //     error: (err) => {
+  //       const backendMessage = err.error?.message || 'Failed to save menu. Please check the fields.';
+  //       this.toast.show('error', backendMessage);
+  //     }
+  //   });
+  // }
+
+
+  updateMenuStatus(
+  id: string | number,
+  status: number | boolean
+): void {
+
+  const publicId = String(id);
+
+  const statusValue =
+    status === true || status === 1 || status === 1 ? 1 : 0;
+
+  console.log('Encrypted Menu Public ID:', publicId);
+  console.log('Updated Status:', statusValue);
+
+  this.api.post(
+    `/admin/menus/${encodeURIComponent(publicId)}/status`,
+    { status: statusValue }
+  ).subscribe({
+
+    next: (res: any) => {
+
+      console.log('Status updated successfully:', res);
+
+      this.toast.show(
+        'success',
+        res.message || 'Menu status updated successfully!'
+      );
+
+      this.fetchMenus();
+    },
+
+    error: (error: any) => {
+
+      console.error('Menu status update failed:', error);
+
+      this.toast.show(
+        'error',
+        error.error?.message || 'Failed to update menu status'
+      );
+
+      this.fetchMenus();
+    }
+  });
+}
 }

@@ -1,232 +1,147 @@
 import {
+  ChangeDetectorRef,
   Component,
-  OnInit,
   OnDestroy,
+  OnInit,
   inject,
-  ChangeDetectorRef
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription } from 'rxjs';
+import { Subscription, distinctUntilChanged } from 'rxjs';
+
 import { FrontendPagesService } from './../../pages/frontend-pages/frontend-pages.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SharedModule } from '../../../../shared/shared-module';
+
+interface ParsedNoticeContent {
+  title?: string;
+  description?: string;
+  n?: string;
+  name?: string;
+}
 
 @Component({
   selector: 'app-noticeboard-detail',
   standalone: true,
   imports: [CommonModule, RouterLink, TranslatePipe, SharedModule],
   templateUrl: './noticeboard-detail.component.html',
-  styleUrl: './noticeboard-detail.component.scss'
+  styleUrl: './noticeboard-detail.component.scss',
 })
 export class NoticeboardDetailComponent implements OnInit, OnDestroy {
-
-  private route = inject(ActivatedRoute);
-  private pageService = inject(FrontendPagesService);
-  private languageService = inject(LanguageService);
-  private cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly pageService = inject(FrontendPagesService);
+  private readonly languageService = inject(LanguageService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   categoryData: any = null;
-  notificationArray: { [key: number]: any[] } = {};
+  notificationArray: Record<string, any[]> = {};
+  noticesList: any[] = [];
   noticeboardData: any = null;
-  cid: number = 0;
-  currentId: string = '';
+  cid = 0;
+  currentId = '';
+  currentLanguage = 'en';
   moduleMetaTitle = '';
   loading = false;
   errorMessage = '';
 
   private routeSub?: Subscription;
   private langSub?: Subscription;
+  private activeRequestSub?: Subscription;
+  private isSyncingLanguage = false;
 
   ngOnInit(): void {
+    this.routeSub = this.route.paramMap.subscribe((params) => {
+      const id = (params.get('id') || '').trim();
+      const langParam = params.get('language') || params.get('lang');
 
-  this.routeSub = this.route.paramMap.subscribe(params => {
+      if (!id) {
+        this.setError('Invalid noticeboard ID.');
+        return;
+      }
 
-    const id = (params.get('id') || '').trim();
+      const language = this.languageService.getLanguageCode(langParam || undefined);
+      const shouldReload =
+        this.currentId !== id || this.currentLanguage !== language || !this.categoryData;
 
-    // Read the actual route parameter name
-    const langParam = params.get('language') || params.get('lang');
+      this.currentId = id;
+      this.currentLanguage = language;
 
-    console.log('Route Language:', langParam);
-    console.log('Encrypted ID:', id);
+      if (this.languageService.getCurrentLang() !== language) {
+        this.isSyncingLanguage = true;
+        this.languageService.setLanguage(language);
+        this.isSyncingLanguage = false;
+      }
 
-    if (!id || !langParam) {
-      this.loading = false;
-      this.errorMessage = 'Invalid noticeboard URL.';
-      this.cdr.detectChanges();
-      return;
-    }
+      if (shouldReload) {
+        this.loadNoticeboard(language, id);
+      }
+    });
 
-    this.currentId = id;
+    this.langSub = this.languageService.currentLang$
+      .pipe(distinctUntilChanged())
+      .subscribe((lang) => {
+        if (this.isSyncingLanguage || !this.currentId) {
+          return;
+        }
 
-    const language = this.languageService.getLanguageCode(langParam);
-
-    if (this.languageService.getCurrentLang() !== language) {
-      this.languageService.setLanguage(language);
-    }
-
-    this.loadNoticeboard(language, id);
-  });
-
-  this.langSub = this.languageService.currentLang$.subscribe(lang => {
-
-    if (!this.currentId) return;
-
-    const language = this.languageService.getLanguageCode(lang);
-
-    // Reload only when the language actually changes
-    this.loadNoticeboard(language, this.currentId);
-
-  });
-}
-
-// ngOnInit(): void {
-
-//   this.routeSub = this.route.paramMap.subscribe(params => {
-
-//     const id = (params.get('id') || '').trim();
-//     const langParam = params.get('lang');
-
-//     if (!id) {
-//       this.loading = false;
-//       this.errorMessage = 'Invalid noticeboard ID.';
-//       this.cdr.markForCheck();
-//       return;
-//     }
-
-//     this.currentId = id;
-
-//     const language = this.languageService.getLanguageCode(langParam);
-
-//     if (
-//       langParam &&
-//       this.languageService.isValidLanguage(langParam) &&
-//       this.languageService.getCurrentLang() !== language
-//     ) {
-//       this.languageService.setLanguage(language);
-//     }
-
-//     this.loadNoticeboard(language, id);
-//   });
-
-//   this.langSub = this.languageService.currentLang$.subscribe(lang => {
-
-//     if (!this.currentId) return;
-
-//     const language = this.languageService.getLanguageCode(lang);
-
-//     this.loadNoticeboard(language, this.currentId);
-
-//   });
-// }
+        const language = this.languageService.getLanguageCode(lang);
+        if (language !== this.currentLanguage) {
+          this.currentLanguage = language;
+          this.loadNoticeboard(language, this.currentId);
+        }
+      });
+  }
 
   ngOnDestroy(): void {
+    this.activeRequestSub?.unsubscribe();
     this.routeSub?.unsubscribe();
     this.langSub?.unsubscribe();
   }
 
-  // private resolveLanguageId(langParam?: string | null): number {
-  //   if (langParam === '2' || langParam === 'pb') {
-  //     return 2;
-  //   }
-  //   if (langParam === '1' || langParam === 'en') {
-  //     return 1;
-  //   }
-  //   return this.languageService.getCurrentLanguageId();
-  // }
+  getDetailRoute(id: string | number = this.currentId): string[] {
+    const lang = this.languageService.getLanguageCode() || this.currentLanguage || 'en';
+    return ['/noticeboard', lang, String(id)];
+  }
 
-getDetailRoute(id: string | number): string {
-  const lang = this.languageService.getLanguageCode();
-  return lang === 'en'
-    ? `/noticeboard/${id}`
-    : `/${lang}/noticeboard/${id}`;
-}
+  loadNoticeboard(language: string, id: string): void {
 
-loadNoticeboard(language: string, id: string): void {
-    this.loading = true;
-    this.errorMessage = '';
+  console.log('Language:', language);
+  console.log('Encrypted ID:', id);
 
-    this.pageService.getNoticeboard(language, id).subscribe({
+  this.activeRequestSub?.unsubscribe();
 
+  this.loading = true;
+  this.errorMessage = '';
+  this.cdr.markForCheck();
+
+  this.activeRequestSub = this.pageService
+    .getNoticeboard(language, id)
+    .subscribe({
       next: (response: any) => {
 
         if (response?.status && response?.data) {
-          // const data = response.data;
-          // this.categoryData = data.category_data || null;
-          // this.notificationArray = data.notificationarray || {};
-          // console.log("data==",data);
-
-          // if (this.notificationArray) {
-          //   for (const keyStr of Object.keys(this.notificationArray)) {
-          //     const catKey = Number(keyStr);
-          //     this.notificationArray[catKey] = (this.notificationArray[catKey] || []).map((item: any) => {
-          //       let title = item.title || '';
-          //       let description = item.description || '';
-          //       const msg = item.message || '';
-
-          //       if (typeof msg === 'string' && msg.trim().startsWith('{')) {
-          //         try {
-          //           const parsed = JSON.parse(msg);
-          //           if (parsed && typeof parsed === 'object') {
-          //             title = parsed.title || title;
-          //             description = parsed.description || description;
-          //           }
-          //         } catch { }
-          //       }
-
-          //       if (typeof title === 'string' && title.trim().startsWith('{')) {
-          //         try {
-          //           const parsed = JSON.parse(title);
-          //           if (parsed && typeof parsed === 'object') {
-          //             title = parsed.title || '';
-          //             description = description || parsed.description || '';
-          //           }
-          //         } catch { }
-          //       }
-
-          //       return {
-          //         ...item,
-          //         title: title || item.name || '',
-          //         description: description || (!title ? msg : ''),
-          //         message: description || title || msg,
-          //       };
-          //     });
-          //   }
-          // }
-
-          // this.noticeboardData = data.noticeboard_data || null;
-          // this.cid = Number(data.cid) || 0;
-          // this.moduleMetaTitle = data.module_meta_title || '';
-
-
-          const data = response.data;
-        console.log('Category:', data.category_data);
-        console.log('Noticeboard Data:', data.noticeboard_data);
-        console.log('Actual Notices:', data.noticeboard_data?.data);
-        console.log('Notification Array:', data.notificationarray);
-
-        this.categoryData = data.category_data || null;
-        this.notificationArray = data.notificationarray || {};
-        this.noticeboardData = data.noticeboard_data || null;
-
-        this.cid = Number(data.cid) || 0;
-        this.moduleMetaTitle = data.module_meta_title || '';
+          this.applyNoticeboardResponse(response.data);
         } else {
-          this.errorMessage = response?.message || 'Noticeboard not found.';
+          this.noticesList = [];
+          this.errorMessage =
+            response?.message || 'Noticeboard not found.';
         }
 
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       },
+
       error: (error) => {
         console.error('Noticeboard API Error:', error);
+
+        this.noticesList = [];
         this.errorMessage = 'Unable to load noticeboard details.';
         this.loading = false;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     });
-  }
+}
 
   getCategoryName(): string {
     const languageId = this.languageService.getCurrentLanguageId();
@@ -234,16 +149,95 @@ loadNoticeboard(language: string, id: string): void {
       (item: any) => Number(item.language_id) === Number(languageId)
     );
     const rawMsg = description?.message;
+    const parsed = this.parseJsonObject<ParsedNoticeContent>(rawMsg);
 
-    if (typeof rawMsg === 'string' && rawMsg.trim().startsWith('{')) {
-      try {
-        const parsed = JSON.parse(rawMsg);
-        if (parsed?.n || parsed?.name) {
-          return parsed.n || parsed.name;
-        }
-      } catch { }
+    return parsed?.n || parsed?.name || parsed?.title || rawMsg || this.categoryData?.name || '';
+  }
+
+  private applyNoticeboardResponse(data: any): void {
+    this.categoryData = data.category_data || null;
+    this.noticeboardData = data.noticeboard_data || null;
+    this.cid = Number(data.cid ?? this.categoryData?.template_id ?? 0) || 0;
+    this.moduleMetaTitle = data.module_meta_title || '';
+
+    const rawGrouped = data.notificationarray || {};
+    const normalizedGrouped: Record<string, any[]> = {};
+
+    for (const key of Object.keys(rawGrouped)) {
+      normalizedGrouped[key] = (rawGrouped[key] || []).map((item: any) =>
+        this.normalizeNoticeItem(item)
+      );
     }
 
-    return rawMsg || this.categoryData?.name || '';
+    this.notificationArray = normalizedGrouped;
+
+    const lookupKey = String(this.categoryData?.template_id ?? this.cid);
+    const groupedItems = normalizedGrouped[lookupKey] || normalizedGrouped[String(this.cid)] || [];
+    const paginatedItems = Array.isArray(this.noticeboardData?.data)
+      ? this.noticeboardData.data.map((item: any) => this.normalizeNoticeItem(item))
+      : [];
+
+    this.noticesList = groupedItems.length > 0 ? groupedItems : paginatedItems;
+  }
+
+  private normalizeNoticeItem(item: any): any {
+    let title = item?.title || '';
+    let description = item?.description || '';
+    let msg = item?.message || '';
+
+    if (!title && !description && !msg && Array.isArray(item?.descriptions)) {
+      const activeLangId = this.languageService.getCurrentLanguageId();
+      const matched =
+        item.descriptions.find((d: any) => Number(d.language_id) === Number(activeLangId)) ||
+        item.descriptions.find((d: any) => Number(d.language_id) === 1) ||
+        item.descriptions[0];
+      msg = matched?.message || '';
+    }
+
+    const parsedMsg = this.parseJsonObject<ParsedNoticeContent>(msg);
+    if (parsedMsg) {
+      title = parsedMsg.title || title;
+      description = parsedMsg.description || description;
+    }
+
+    const parsedTitle = this.parseJsonObject<ParsedNoticeContent>(title);
+    if (parsedTitle) {
+      title = parsedTitle.title || '';
+      description = description || parsedTitle.description || '';
+    }
+
+    const resolvedTitle = title || item?.name || '';
+    const resolvedDescription = description || (!resolvedTitle ? msg : '');
+
+    return {
+      ...item,
+      title: resolvedTitle,
+      description: resolvedDescription,
+      message: resolvedDescription || resolvedTitle || msg,
+    };
+  }
+
+  private parseJsonObject<T>(value: unknown): T | null {
+    if (typeof value !== 'string') {
+      return null;
+    }
+
+    const trimmed = value.trim();
+    if (!trimmed.startsWith('{')) {
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(trimmed);
+      return parsed && typeof parsed === 'object' ? (parsed as T) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private setError(message: string): void {
+    this.loading = false;
+    this.errorMessage = message;
+    this.cdr.markForCheck();
   }
 }

@@ -74,111 +74,13 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return !!item && (item.status === true || item.status == 1 || item.status === '1' || item.status === 'true');
   }
 
-// private buildNavTree(): void {
-
-//   const language = this.languageService.getLanguageCode();
-//   const isPb = language === 'pb';
-
-//   const mapMenu = (m: any): NavItem => {
-
-//     let internalRoute: string | undefined = '/';
-//     let extUrl: string | undefined;
-
-//     console.log("LINK Type===",m.link_type);
-
-//     // Internal page navigation using encrypted ID
-//     if (m.link_type == 0 && m.encrypted_id) {
-//       internalRoute = `/pages/${language}/${m.encrypted_id}`;
-//     }
-//      else if (m.link_type == 3 && m.encrypted_id) {
-
-//       internalRoute = language === 'en'
-//         ? `/noticeboard/en/${m.encrypted_id}`
-//         : `/pb/noticeboard/pb/${m.encrypted_id}`;
-
-//     }
-//     else if (m.external_link) {
-
-//       const link = m.external_link.trim();
-
-//       if (
-//         link.toLowerCase().endsWith('.pdf') ||
-//         /^https?:\/\//i.test(link)
-//       ) {
-//         extUrl = link.startsWith('/') && !/^https?:\/\//i.test(link)
-//           ? link
-//           : link;
-
-//         internalRoute = undefined;
-
-//       } else {
-
-//         internalRoute = link.startsWith('/')
-//           ? link
-//           : `/${link}`;
-
-//       }
-//     }
-
-//     const label = isPb
-//       ? (
-//           m.punjabi_description?.message ||
-//           m.name_pa ||
-//           m.english_description?.message ||
-//           m.name_en ||
-//           'Unnamed Menu'
-//         )
-//       : (
-//           m.english_description?.message ||
-//           m.name_en ||
-//           m.punjabi_description?.message ||
-//           m.name_pa ||
-//           'Unnamed Menu'
-//         );
-
-//     const mapped: NavItem = {
-//       id: m.menu_id,
-//       parent_id: m.parent_id,
-//       encrypted_id: m.encrypted_id,
-//       label,
-//       route: internalRoute,
-//       externalUrl: extUrl,
-//       isOpen: false
-//     };
-
-//     if (m.children?.length) {
-//       mapped.children = m.children
-//         .filter((child: any) => this.isItemActive(child))
-//         .map((child: any) => mapMenu(child));
-//     }
-
-//     return mapped;
-//   };
-
-//   const activeMenus = this.rawMenus
-//     .filter((m: any) => this.isItemActive(m))
-//     .sort(
-//       (a: any, b: any) =>
-//         (Number(a.sort_order) || 0) -
-//         (Number(b.sort_order) || 0)
-//     );
-
-//   this.navItems = activeMenus.map((m: any) => mapMenu(m));
-
-//   this.cdr.detectChanges();
-// }
-
-
-
 private buildNavTree(): void {
 
   const isPb = this.languageService.getLanguageCode() === 'pb';
 
   const mapMenu = (m: any): NavItem => {
 
-    const url = this.getMenuUrl(m);
-    
-    console.log("url======",url);
+    const url = this.getMenuUrl(m); 
 
     const label = isPb
       ? (

@@ -16,7 +16,6 @@ getPage(language: string, pageId: string) {
   );
 }
 
-
 getNoticeboard(language: string, id: string) {
   return this.api.get<any>(
     `/front/noticeboard/${language}/${id}`
