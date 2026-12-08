@@ -234,14 +234,14 @@ private getMenuUrl(m: any): {
   const link = m.external_link?.trim() || '';
 
   // 2. Noticeboard
-  if (/^noticeboard\/\d+\/?$/i.test(link) && m.encrypted_id) {
+  if (/^\/?noticeboard\/\d+\/?$/i.test(link) && m.encrypted_id) {
     return {
       route: `/noticeboard/${language}/${m.encrypted_id}`
     };
   }
 
   // 3. Media
-  if (/^media\/\d+\/?$/i.test(link) && m.encrypted_id) {
+  if (/^\/?media\/\d+\/?$/i.test(link) && m.encrypted_id) {
     return {
       route: `/media/${language}/${m.encrypted_id}`
     };

@@ -49,10 +49,12 @@ const websiteChildren: Routes = [
   { path: 'events', component: AuthorityEventComponent },
 
   // Gallery & Media
-  { path: 'gallery', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
+  { path: 'gallery/:lang/:id', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
   { path: 'gallery/:id', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
-  { path: 'media', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
+  { path: 'gallery', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
+  { path: 'media/:lang/:id', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
   { path: 'media/:id', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
+  { path: 'media', component: GalleryPageComponent, title: 'Photo Gallery – SDSO' },
 
   { path: 'water-meter-spec', component: WaterMeter },
   { path: 'div-wise-alloc', component: DivisionWiseAllocComponent },
@@ -79,26 +81,8 @@ const websiteChildren: Routes = [
   { path: 'pages/:pageId', component: FrontendPagesComponent },
 
   // Noticeboard
-
-  {
-  path: 'noticeboard/:language/:id',
-  component: NoticeboardDetailComponent
-},
-{
-  path: 'pb/noticeboard/:language/:id',
-  component: NoticeboardDetailComponent
-},
-  // { path: 'noticeboard/:lang/:id', component: NoticeboardDetailComponent },
-  // { path: 'noticeboard/:lang//:id', component: NoticeboardDetailComponent },
-  //   {
-  //   path: 'noticeboard/:id',
-  //   component: NoticeboardDetailComponent
-  // },
-  // {
-  //   path: ':lang/noticeboard/:id',
-  //   component: NoticeboardDetailComponent
-  // },
-  // { path: ':lang/noticeboard/:id',component: NoticeboardDetailComponent },
+  { path: 'noticeboard/:language/:id', component: NoticeboardDetailComponent },
+  { path: 'noticeboard/:id', component: NoticeboardDetailComponent },
 
 ];
 

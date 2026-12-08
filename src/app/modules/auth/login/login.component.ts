@@ -189,6 +189,11 @@ export class LoginComponent implements OnInit, AfterViewInit {
     };
   }
 
+  private getTranslatedText(key: string, fallback: string): string {
+    const translated = this.translate.instant(key);
+    return translated && translated !== key ? translated : fallback;
+  }
+
   /* --------------------------------------------------------------------------
    * LOGIN SUBMIT
    * ------------------------------------------------------------------------ */
@@ -213,17 +218,23 @@ export class LoginComponent implements OnInit, AfterViewInit {
     this.auth.login(payload).subscribe({
       next: (response: any) => {
         this.dynamicForm.setLoading(false);
-        this.toast.show('success', response?.message || this.translate.instant('LOGIN.SUCCESS'));
+        this.toast.show(
+          'success',
+          this.getTranslatedText('LOGIN.SUCCESS', response?.message || 'Login successful')
+        );
         this.router.navigateByUrl(this.auth.getDashboardRoute());
       },
       error: (error: any) => {
         this.dynamicForm.setLoading(false);
 
-        let errorMessage = this.translate.instant('LOGIN.FAILED');
-        const message = (error.error?.message || '').toLowerCase();
+        let errorMessage = this.getTranslatedText('LOGIN.FAILED', 'Login failed. Please try again');
+        const serverMsg = (error.error?.message || '').trim();
+        const message = serverMsg.toLowerCase();
 
         if (error.status === 401) {
-          errorMessage = error.error?.message || this.translate.instant('LOGIN.INVALID_CREDENTIALS');
+          errorMessage = (!serverMsg || message === 'invalid credentials')
+            ? this.getTranslatedText('LOGIN.INVALID_CREDENTIALS', serverMsg || 'Invalid credentials')
+            : serverMsg;
           this.toast.show('error', errorMessage);
 
           this.dynamicForm.form.patchValue({
@@ -236,10 +247,10 @@ export class LoginComponent implements OnInit, AfterViewInit {
             message.includes('captcha') || message.includes('expired');
 
           if (isCaptchaError) {
-            errorMessage = this.translate.instant('LOGIN.CAPTCHA_EXPIRED');
+            errorMessage = this.getTranslatedText('LOGIN.CAPTCHA_EXPIRED', serverMsg || 'CAPTCHA expired. Please try again.');
             this.loadCaptcha();
           } else {
-            errorMessage = error.error?.message || this.translate.instant('LOGIN.INVALID_REQUEST');
+            errorMessage = serverMsg || this.getTranslatedText('LOGIN.INVALID_REQUEST', 'Invalid request');
             this.loadCaptcha();
           }
 
@@ -249,14 +260,16 @@ export class LoginComponent implements OnInit, AfterViewInit {
             captcha_input: ''
           });
         } else if (error.status === 429) {
-          errorMessage =
-            error.error?.message || this.translate.instant('LOGIN.TOO_MANY_ATTEMPTS');
+          errorMessage = this.getTranslatedText(
+            'LOGIN.TOO_MANY_ATTEMPTS',
+            serverMsg || 'Too many login attempts. Please try again later.'
+          );
 
           this.toast.show('error', errorMessage, 3000);
           this.loadCaptcha();
         } else {
           errorMessage =
-            error.error?.message || error.message || this.translate.instant('LOGIN.UNEXPECTED_ERROR');
+            serverMsg || error.message || this.getTranslatedText('LOGIN.UNEXPECTED_ERROR', 'An unexpected error occurred');
           console.error('Error details status==:', error.error);
 
           this.toast.show('error', errorMessage, 3000);

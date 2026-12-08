@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 
 import { ActivatedRoute } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, skip, takeUntil } from 'rxjs';
 
 import { FrontendPagesService } from './frontend-pages.service';
 import { LanguageService } from '../../../../core/services/language.service';
@@ -29,6 +29,7 @@ export class FrontendPagesComponent implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   private destroy$ = new Subject<void>();
+  private currentEncryptedPageId = '';
 
   pageData: any = null;
   loading = false;
@@ -42,18 +43,21 @@ export class FrontendPagesComponent implements OnInit, OnDestroy {
     .subscribe(params => {
 
       // Get encrypted page ID
-      const encryptedPageId = params.get('pageId') || '';
+      const encryptedPageId = (params.get('pageId') || '').trim();
 
-      // Get language from URL (:lang)
-      const languageParam = params.get('lang');
+      // Get language from URL (:lang) or parent (:lang) route
+      const languageParam = params.get('lang') || this.route.parent?.snapshot.paramMap.get('lang');
 
       if (!encryptedPageId) {
+        this.currentEncryptedPageId = '';
         this.pageData = null;
         this.loading = false;
         this.errorMessage = 'Invalid page ID.';
         this.cdr.markForCheck();
         return;
       }
+
+      this.currentEncryptedPageId = encryptedPageId;
 
       // Resolve language centrally
       const language = this.languageService.getLanguageCode(languageParam);
@@ -72,6 +76,17 @@ export class FrontendPagesComponent implements OnInit, OnDestroy {
       // Load page
       this.loadPage(language, encryptedPageId);
 
+    });
+
+  this.languageService.currentLang$
+    .pipe(skip(1), takeUntil(this.destroy$))
+    .subscribe(lang => {
+      if (!this.currentEncryptedPageId) {
+        return;
+      }
+      const language = this.languageService.getLanguageCode(lang);
+      this.languageId = this.languageService.getResolvedLanguageId(language);
+      this.loadPage(language, this.currentEncryptedPageId);
     });
 }
 

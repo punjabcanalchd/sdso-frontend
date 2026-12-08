@@ -112,53 +112,31 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.initForm();
-
-
-    // 1. Build the form
-  this.form = buildFormGroup(this.fb, this.schema);
-
-    // 2. Patch initial data
-    if (this.initialValue) {
-
-      const data = this.prepareInitialValue(this.initialValue);
-      this.form.patchValue(data);
+    if (!this.form && this.schema) {
+      this.initForm();
+    } else if (this.form) {
+      this.patchInitialValues();
     }
-
-    // // 3. Also handle initialData if provided
-    // if (this.initialData) {
-
-    //   const data = this.prepareInitialValue(this.initialData);
-    //   this.form.patchValue(data);
-    // }
-
   }
-
-
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['schema'] && this.schema) {
+      this.initForm();
+      return;
+    }
 
-  if (changes['schema'] && this.schema) {
-    this.initForm();
-    return;
-  }
+    if (!this.form) {
+      return;
+    }
 
-  if (
-    (changes['initialValue'] ||
-      changes['initialData'] ||
-      changes['isEditMode']) &&
-    this.form
-  ) {
-      if (this.initialValue) {
-        const data = this.prepareInitialValue(this.initialValue);
-        this.form.patchValue(data);
-      }
-  }
+    if (changes['initialData'] && this.initialData) {
+      this.form.patchValue(this.prepareInitialValue(this.initialData));
+    }
 
-  if (changes['isEditMode']) {
-    console.log('Dynamic Form Edit Mode:', this.isEditMode);
+    if ((changes['initialValue'] || changes['isEditMode']) && this.initialValue) {
+      this.form.patchValue(this.prepareInitialValue(this.initialValue));
+    }
   }
-}
 
   // ngOnChanges(changes: SimpleChanges): void {
 
@@ -240,27 +218,23 @@ export class DynamicFormComponent implements OnInit, OnChanges {
    */
 
 
-  private initForm(): void {
-
-    this.form = buildFormGroup(this.fb, this.schema);
-
+  private patchInitialValues(): void {
     if (this.initialValue) {
-      const data = this.prepareInitialValue(this.initialValue);
-      this.form.patchValue(data);
-
+      this.form.patchValue(this.prepareInitialValue(this.initialValue));
     }
 
     if (this.initialData) {
-
-      const data = this.prepareInitialValue(this.initialData);
-      this.form.patchValue(data);
+      this.form.patchValue(this.prepareInitialValue(this.initialData));
     }
 
     if (this._formData) {
-
-      const data = this.prepareInitialValue(this._formData);
-      this.form.patchValue(data);
+      this.form.patchValue(this.prepareInitialValue(this._formData));
     }
+  }
+
+  private initForm(): void {
+    this.form = buildFormGroup(this.fb, this.schema);
+    this.patchInitialValues();
     setTimeout(() => {
       this.formReady.emit(this.form);
     });

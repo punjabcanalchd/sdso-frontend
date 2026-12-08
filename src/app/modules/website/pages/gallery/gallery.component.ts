@@ -69,8 +69,17 @@ export class GalleryPageComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Listen to route params (e.g. /media/:id or /gallery/:id)
+    // Listen to route params (e.g. /media/:id or /media/:lang/:id or /gallery/:lang/:id)
     this.routeSub = this.route.paramMap.subscribe(params => {
+      const langParam = params.get('lang') || this.route.parent?.snapshot.paramMap.get('lang');
+      if (
+        langParam &&
+        this.languageService.isValidLanguage(langParam) &&
+        this.languageService.getCurrentLang() !== langParam
+      ) {
+        this.languageService.setLanguage(langParam);
+      }
+
       const idParam = params.get('id');
       if (idParam) {
         this.selectedCategoryId = isNaN(Number(idParam)) ? idParam : Number(idParam);

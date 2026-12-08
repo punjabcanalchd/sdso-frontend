@@ -9,6 +9,7 @@ import { LanguageService } from '../../../core/services/language.service';
 interface AboutUs {
   page_id: number;
   public_id: string;
+  encrypted_id?: string;
   slug: string;
   page_type: string;
   title: string;
@@ -49,12 +50,12 @@ export class AboutComponent implements OnInit, OnDestroy {
 
   get readMoreRoute(): string {
     const lang = this.languageService.getCurrentLang() || 'en';
-    const langId = this.languageService.getCurrentLanguageId();
-    const basePath = this.aboutUs?.page_id
-      ? `pages/${this.aboutUs.page_id}/${langId}`
-      : 'about';
+    const encodedPageId = this.aboutUs?.encrypted_id || this.aboutUs?.public_id || this.aboutUs?.page_id;
+    if (encodedPageId) {
+      return `/pages/${lang}/${encodedPageId}`;
+    }
 
-    return lang === 'en' ? `/${basePath}` : `/${lang}/${basePath}`;
+    return lang === 'en' ? '/about' : `/${lang}/about`;
   }
 
   loadAboutUs(): void {

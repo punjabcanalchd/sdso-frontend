@@ -9,7 +9,6 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subscription, distinctUntilChanged } from 'rxjs';
-
 import { FrontendPagesService } from './../../pages/frontend-pages/frontend-pages.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SharedModule } from '../../../../shared/shared-module';
@@ -53,7 +52,10 @@ export class NoticeboardDetailComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe((params) => {
       const id = (params.get('id') || '').trim();
-      const langParam = params.get('language') || params.get('lang');
+      const langParam =
+        params.get('language') ||
+        params.get('lang') ||
+        this.route.parent?.snapshot.paramMap.get('lang');
 
       if (!id) {
         this.setError('Invalid noticeboard ID.');
@@ -105,24 +107,19 @@ export class NoticeboardDetailComponent implements OnInit, OnDestroy {
   }
 
   loadNoticeboard(language: string, id: string): void {
+    this.activeRequestSub?.unsubscribe();
 
-  console.log('Language:', language);
-  console.log('Encrypted ID:', id);
+    this.loading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
 
-  this.activeRequestSub?.unsubscribe();
-
-  this.loading = true;
-  this.errorMessage = '';
-  this.cdr.markForCheck();
-
-  this.activeRequestSub = this.pageService
-    .getNoticeboard(language, id)
-    .subscribe({
-      next: (response: any) => {
-
-        if (response?.status && response?.data) {
-          this.applyNoticeboardResponse(response.data);
-        } else {
+    this.activeRequestSub = this.pageService
+      .getNoticeboard(language, id)
+      .subscribe({
+        next: (response: any) => {
+          if (response?.status && response?.data) {
+            this.applyNoticeboardResponse(response.data);
+          } else {
           this.noticesList = [];
           this.errorMessage =
             response?.message || 'Noticeboard not found.';
