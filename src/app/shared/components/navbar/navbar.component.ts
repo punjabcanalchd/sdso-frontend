@@ -11,7 +11,7 @@ import { LanguageService } from '../../../core/services/language.service';
 
 
 export interface NavItem {
-    id?: number;
+  id?: number;
   parent_id?: number | null;
   label: string;
   route?: string;
@@ -19,6 +19,8 @@ export interface NavItem {
   children?: NavItem[];
   isOpen?: boolean;
   icon?: string;
+  encrypted_id: string;
+  linkType?: number;
 }
 
 @Component({
@@ -72,57 +74,165 @@ export class NavbarComponent implements OnInit, OnDestroy {
     return !!item && (item.status === true || item.status == 1 || item.status === '1' || item.status === 'true');
   }
 
-  private buildNavTree(): void {
-    const isPb = this.languageService.getCurrentLang() === 'pb';
+// private buildNavTree(): void {
 
-    const mapMenu = (m: any): NavItem => {
-      let internalRoute: string | undefined = '/';
-      let extUrl: string | undefined;
+//   const language = this.languageService.getLanguageCode();
+//   const isPb = language === 'pb';
 
-      if (m.page_id) {
-        internalRoute = `/pages/${m.page_id}/1`;
-      } else if (m.external_link) {
-        const link = m.external_link.trim();
+//   const mapMenu = (m: any): NavItem => {
 
-        if (link.toLowerCase().endsWith('.pdf')) {
-          extUrl = link.startsWith('/') ? link : `/${link}`;
-          internalRoute = undefined;
-        } else if (/^https?:\/\//i.test(link)) {
-          extUrl = link;
-          internalRoute = undefined;
-        } else {
-          internalRoute = link.startsWith('/') ? link : `/${link}`;
-        }
-      }
+//     let internalRoute: string | undefined = '/';
+//     let extUrl: string | undefined;
 
-      const label = isPb
-        ? (m.punjabi_description?.message || m.name_pa || m.english_description?.message || m.name_en || 'Unnamed Menu')
-        : (m.english_description?.message || m.name_en || m.punjabi_description?.message || m.name_pa || 'Unnamed Menu');
+//     console.log("LINK Type===",m.link_type);
 
-      const mapped: NavItem = {
-        label,
-        route: internalRoute,
-        externalUrl: extUrl,
-        isOpen: false,
-      };
+//     // Internal page navigation using encrypted ID
+//     if (m.link_type == 0 && m.encrypted_id) {
+//       internalRoute = `/pages/${language}/${m.encrypted_id}`;
+//     }
+//      else if (m.link_type == 3 && m.encrypted_id) {
 
-      if (m.children && m.children.length > 0) {
-        mapped.children = m.children
-          .filter((child: any) => this.isItemActive(child))
-          .map((child: any) => mapMenu(child));
-      }
+//       internalRoute = language === 'en'
+//         ? `/noticeboard/en/${m.encrypted_id}`
+//         : `/pb/noticeboard/pb/${m.encrypted_id}`;
 
-      return mapped;
+//     }
+//     else if (m.external_link) {
+
+//       const link = m.external_link.trim();
+
+//       if (
+//         link.toLowerCase().endsWith('.pdf') ||
+//         /^https?:\/\//i.test(link)
+//       ) {
+//         extUrl = link.startsWith('/') && !/^https?:\/\//i.test(link)
+//           ? link
+//           : link;
+
+//         internalRoute = undefined;
+
+//       } else {
+
+//         internalRoute = link.startsWith('/')
+//           ? link
+//           : `/${link}`;
+
+//       }
+//     }
+
+//     const label = isPb
+//       ? (
+//           m.punjabi_description?.message ||
+//           m.name_pa ||
+//           m.english_description?.message ||
+//           m.name_en ||
+//           'Unnamed Menu'
+//         )
+//       : (
+//           m.english_description?.message ||
+//           m.name_en ||
+//           m.punjabi_description?.message ||
+//           m.name_pa ||
+//           'Unnamed Menu'
+//         );
+
+//     const mapped: NavItem = {
+//       id: m.menu_id,
+//       parent_id: m.parent_id,
+//       encrypted_id: m.encrypted_id,
+//       label,
+//       route: internalRoute,
+//       externalUrl: extUrl,
+//       isOpen: false
+//     };
+
+//     if (m.children?.length) {
+//       mapped.children = m.children
+//         .filter((child: any) => this.isItemActive(child))
+//         .map((child: any) => mapMenu(child));
+//     }
+
+//     return mapped;
+//   };
+
+//   const activeMenus = this.rawMenus
+//     .filter((m: any) => this.isItemActive(m))
+//     .sort(
+//       (a: any, b: any) =>
+//         (Number(a.sort_order) || 0) -
+//         (Number(b.sort_order) || 0)
+//     );
+
+//   this.navItems = activeMenus.map((m: any) => mapMenu(m));
+
+//   this.cdr.detectChanges();
+// }
+
+
+
+private buildNavTree(): void {
+
+  const isPb = this.languageService.getLanguageCode() === 'pb';
+
+  const mapMenu = (m: any): NavItem => {
+
+    const url = this.getMenuUrl(m);
+    
+    console.log("url======",url);
+
+    const label = isPb
+      ? (
+          m.punjabi_description?.message ||
+          m.name_pa ||
+          m.english_description?.message ||
+          m.name_en ||
+          'Unnamed Menu'
+        )
+      : (
+          m.english_description?.message ||
+          m.name_en ||
+          m.punjabi_description?.message ||
+          m.name_pa ||
+          'Unnamed Menu'
+        );
+
+    const mapped: NavItem = {
+      id: m.menu_id,
+      parent_id: m.parent_id,
+      encrypted_id: m.encrypted_id,
+      label,
+      linkType: Number(m.link_type),
+      route: url.route,
+      externalUrl: url.externalUrl,
+      isOpen: false
     };
 
-    const activeMenus = this.rawMenus
-      .filter((m: any) => this.isItemActive(m))
-      .sort((a: any, b: any) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+    if (m.children?.length) {
+      mapped.children = m.children
+        .filter((child: any) => this.isItemActive(child))
+        .sort(
+          (a: any, b: any) =>
+            (Number(a.sort_order) || 0) -
+            (Number(b.sort_order) || 0)
+        )
+        .map((child: any) => mapMenu(child));
+    }
 
-    this.navItems = activeMenus.map((m: any) => mapMenu(m));
-    this.cdr.detectChanges();
-  }
+    return mapped;
+  };
 
+  const activeMenus = this.rawMenus
+    .filter((m: any) => this.isItemActive(m))
+    .sort(
+      (a: any, b: any) =>
+        (Number(a.sort_order) || 0) -
+        (Number(b.sort_order) || 0)
+    );
+
+  this.navItems = activeMenus.map((m: any) => mapMenu(m));
+
+  this.cdr.detectChanges();
+}
   fetchAndBuildNavbar() {
     this.isLoading = true;  
       this.api.get<any>(`/front/home/${this.languageService.getCurrentLang()}`).subscribe({
@@ -191,34 +301,68 @@ getLocalizedRoute(route: string | undefined | null): string {
     return '/';
   }
 
-  // Keep external URLs unchanged
-  if (
-    route.startsWith('http://') ||
-    route.startsWith('https://') ||
-    route.startsWith('mailto:')
-  ) {
-    return route;
-  }
-
-  const lang = this.languageService.getCurrentLang();
-
+  const lang = this.languageService.getLanguageCode();
   const cleanRoute = route.replace(/^\/+/, '');
 
   if (lang === 'en') {
-    return '/' + cleanRoute;
+    return `/${cleanRoute}`;
   }
 
-  if (
-    cleanRoute === lang ||
-    cleanRoute.startsWith(lang + '/')
-  ) {
-    return '/' + cleanRoute;
+  if (cleanRoute === lang || cleanRoute.startsWith(lang + '/')) {
+    return `/${cleanRoute}`;
   }
 
-  return '/' + lang + '/' + cleanRoute;
+  return `/${lang}/${cleanRoute}`;
 }
  
+private getMenuUrl(m: any): {
+  route?: string;
+  externalUrl?: string;
+} {
 
+  const language = this.languageService.getLanguageCode();
+
+  // 1. Internal pages
+  if (Number(m.link_type) === 0 && m.encrypted_id) {
+    return {
+      route: `/pages/${language}/${m.encrypted_id}`
+    };
+  }
+
+  const link = m.external_link?.trim() || '';
+
+  // 2. Noticeboard
+  if (/^noticeboard\/\d+\/?$/i.test(link) && m.encrypted_id) {
+    return {
+      route: `/noticeboard/${language}/${m.encrypted_id}`
+    };
+  }
+
+  // 3. Media
+  if (/^media\/\d+\/?$/i.test(link) && m.encrypted_id) {
+    return {
+      route: `/media/${language}/${m.encrypted_id}`
+    };
+  }
+
+  // 4. PDF or external website
+  if (/\.pdf$/i.test(link) || /^https?:\/\//i.test(link)) {
+    return {
+      externalUrl: /^https?:\/\//i.test(link)
+        ? link
+        : `${this.baseUrl}/${link.replace(/^\/+/, '')}`
+    };
+  }
+
+  // 5. Other custom Angular routes
+  if (link) {
+    return {
+      route: link.startsWith('/') ? link : `/${link}`
+    };
+  }
+
+  return { route: '/' };
+}
   //   private getLanguagePrefix(): string {
   //     return window.location.pathname.startsWith('/pb') ? 'pb' : 'en';
   //   }

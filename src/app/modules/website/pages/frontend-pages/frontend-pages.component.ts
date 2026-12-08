@@ -1,8 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, OnInit,ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FrontendPagesService } from './frontend-pages.service';
+import {
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef
+} from '@angular/core';
+
+import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
+
+import { FrontendPagesService } from './frontend-pages.service';
 import { LanguageService } from '../../../../core/services/language.service';
 import { PageContentComponent } from './../../shared/page-content/page-content.component';
 
@@ -13,14 +21,14 @@ import { PageContentComponent } from './../../shared/page-content/page-content.c
   templateUrl: './frontend-pages.component.html',
   styleUrl: './frontend-pages.component.scss'
 })
-export class FrontendPagesComponent implements OnInit {
+export class FrontendPagesComponent implements OnInit, OnDestroy {
+
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private pageService = inject(FrontendPagesService);
   private languageService = inject(LanguageService);
-  private destroy$ = new Subject<void>();
-
   private cdr = inject(ChangeDetectorRef);
+
+  private destroy$ = new Subject<void>();
 
   pageData: any = null;
   loading = false;
@@ -28,76 +36,92 @@ export class FrontendPagesComponent implements OnInit {
   languageId = 1;
 
   ngOnInit(): void {
-    this.route.paramMap
-       .pipe(takeUntil(this.destroy$))
-       .subscribe(params => {
-      const pageId = Number(params.get('pageId'));
-      const languageParam = params.get('languageId');
 
-      if (!Number.isInteger(pageId) || pageId <= 0) {
+  this.route.paramMap
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(params => {
+
+      // Get encrypted page ID
+      const encryptedPageId = params.get('pageId') || '';
+
+      // Get language from URL (:lang)
+      const languageParam = params.get('lang');
+
+      if (!encryptedPageId) {
         this.pageData = null;
         this.loading = false;
         this.errorMessage = 'Invalid page ID.';
+        this.cdr.markForCheck();
         return;
       }
 
-      if (languageParam === null) {
-        this.router.navigate(['/pages', pageId, 1], {
-          replaceUrl: true
-        });
-        return;
+      // Resolve language centrally
+      const language = this.languageService.getLanguageCode(languageParam);
+
+      this.languageId = this.languageService.getResolvedLanguageId(languageParam);
+
+      // Update selected language if URL language differs
+      if (
+        languageParam &&
+        this.languageService.isValidLanguage(languageParam) &&
+        this.languageService.getCurrentLang() !== language
+      ) {
+        this.languageService.setLanguage(language);
       }
 
-     // Get language ID from LanguageService
-        const languageId =
-          this.languageService.getCurrentLanguageId();
-          this.languageId = languageId;
-          this.loadPage(pageId, languageId);
+      // Load page
+      this.loadPage(language, encryptedPageId);
 
     });
-  }
+}
 
+loadPage(language: string, encryptedPageId: string): void {
 
-
-loadPage(pageId: number, languageId: number): void {
   this.loading = true;
   this.pageData = null;
   this.errorMessage = '';
 
-  this.pageService.getPage(pageId, languageId).subscribe({
-    next: (res: any) => {     
-      console.log("PAGE DATA=======",res);
+  this.pageService.getPage(language, encryptedPageId)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
 
-      if (res?.success && res?.data) {
-         this.pageData = {
-          ...res.data,
-          description: res.data.description?.replace(
-            /\{split_para\}/g,
-            '<br><br>'
-          )
-        };
-      } else {
-        this.errorMessage = res?.message || 'Page not found.';
+      next: (res: any) => {
+
+        if (res?.success && res?.data) {
+
+          this.pageData = {
+            ...res.data,
+            description: res.data.description?.replace(
+              /\{split_para\}/g,
+              '<br><br>'
+            )
+          };
+
+        } else {
+          this.errorMessage = res?.message || 'Page not found.';
+        }
+
+        this.loading = false;
+        this.cdr.markForCheck();
+
+      },
+
+      error: (err: any) => {
+
+        console.error('Laravel API error:', err);
+
+        this.errorMessage =
+          err?.error?.message || 'Unable to load the page.';
+
+        this.loading = false;
+        this.cdr.markForCheck();
+
       }
 
-      this.loading = false;
-      this.cdr.markForCheck();
-
-    },
-
-    error: (err: any) => {
-      console.error('Laravel API error:', err);
-
-      this.errorMessage =
-        err?.error?.message || 'Unable to load the page.';
-
-      this.loading = false;
-      this.cdr.markForCheck();
-    }
-  });
+    });
 }
 
- ngOnDestroy(): void {
+  ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }

@@ -42,7 +42,7 @@
               </a>
 
             } @else { -->
-@if (!item.children) {
+@if (!item.children?.length) {
              @if (item.externalUrl) {
     <!-- PDF or external website -->
     <a
@@ -97,21 +97,24 @@
 
 } @else {
               <button
-                type="button"
-                class="nav-link px-3 px-lg-2 px-xl-4 py-3 rounded-0 d-flex align-items-center gap-1 text-nowrap border-0 fw-bold h-100 w-100"
-                [class.bg-warning]="item.isOpen"
-                [class.text-black]="item.isOpen"
-                [class.active]="item.isOpen"              
-                (click)="toggleSubmenu(item); $event.stopPropagation()"
-                role="menuitem"
-                aria-haspopup="true"
-                [attr.aria-expanded]="item.isOpen">
-                <span>{{ item.label }}</span>
-                <i class="bi small opacity-75" 
-                   [class.bi-chevron-down]="!item.isOpen" 
-                   [class.bi-chevron-up]="item.isOpen" 
-                   aria-hidden="true"></i>
-              </button>
+                  type="button"
+                  class="nav-link px-3 px-lg-2 px-xl-4 py-3 rounded-0
+                        d-flex align-items-center gap-1 text-nowrap
+                        border-0 fw-bold h-100 w-100"
+                  [class.bg-warning]="item.isOpen"
+                  [class.text-black]="item.isOpen"
+                  (click)="toggleSubmenu(item); $event.stopPropagation()"
+                  role="menuitem"
+                  aria-haspopup="true"
+                  [attr.aria-expanded]="item.isOpen">
+
+                  <span>{{ item.label }}</span>
+
+                  <i class="bi small opacity-75"
+                    [class.bi-chevron-down]="!item.isOpen"
+                    [class.bi-chevron-up]="item.isOpen">
+                  </i>
+                </button>
 
               @if (item.isOpen) {
                 <ul class="dropdown-menu show bg-white border border-light-subtle rounded-0 shadow-lg py-1 m-0 list-unstyled z-3 border-top-0" 

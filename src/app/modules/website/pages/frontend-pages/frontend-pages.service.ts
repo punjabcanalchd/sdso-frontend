@@ -10,22 +10,18 @@ export class FrontendPagesService {
   private languageService = inject(LanguageService);
 
 
-  // getHomeSliders() {
-  //   return this.api.get<any>('/front/sliders');
-  // }
+getPage(language: string, pageId: string) {
+  return this.api.get<any>(
+    `/front/pages/${language}/${pageId}`
+  );
+}
 
 
-  getPage(pageId: number, languageId: number) {
-    return this.api.get<any>(
-      `/front/pages/${pageId}/${languageId}`
-    );
-  }
-
-  getNoticeboard(id: string | number, languageId: number) {
-    return this.api.get<any>(
-      `/front/noticeboard/${languageId}/${id}`
-    );
-  }
+getNoticeboard(language: string, id: string) {
+  return this.api.get<any>(
+    `/front/noticeboard/${language}/${id}`
+  );
+}
 
 
 }

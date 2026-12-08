@@ -75,13 +75,30 @@ const websiteChildren: Routes = [
   { path: 'announcements', redirectTo: 'noticeboard/circulars', pathMatch: 'full' },
 
   // Dynamic pages
-  { path: 'pages/:pageId/:languageId', component: FrontendPagesComponent },
+  { path: 'pages/:lang/:pageId', component: FrontendPagesComponent },
   { path: 'pages/:pageId', component: FrontendPagesComponent },
 
   // Noticeboard
-  { path: 'noticeboard/:lang/:id', component: NoticeboardDetailComponent },
-  { path: 'noticeboard/:id', component: NoticeboardDetailComponent },
-  { path: ':lang/noticeboard/:id',component: NoticeboardDetailComponent },
+
+  {
+  path: 'noticeboard/:language/:id',
+  component: NoticeboardDetailComponent
+},
+{
+  path: 'pb/noticeboard/:language/:id',
+  component: NoticeboardDetailComponent
+},
+  // { path: 'noticeboard/:lang/:id', component: NoticeboardDetailComponent },
+  // { path: 'noticeboard/:lang//:id', component: NoticeboardDetailComponent },
+  //   {
+  //   path: 'noticeboard/:id',
+  //   component: NoticeboardDetailComponent
+  // },
+  // {
+  //   path: ':lang/noticeboard/:id',
+  //   component: NoticeboardDetailComponent
+  // },
+  // { path: ':lang/noticeboard/:id',component: NoticeboardDetailComponent },
 
 ];
 

@@ -84,4 +84,24 @@ export class LanguageService {
 
     this.setLanguage(language);
   }
+
+
+  /**
+ * Get language code from URL parameter or current selected language.
+ */
+getLanguageCode(languageParam?: string | null): string {
+  if (languageParam && this.isValidLanguage(languageParam)) {
+    return languageParam;
+  }
+
+  return this.getCurrentLang();
+}
+
+/**
+ * Get language ID from URL parameter or current selected language.
+ */
+getResolvedLanguageId(languageParam?: string | null): number {
+  const languageCode = this.getLanguageCode(languageParam);
+  return this.getLanguageId(languageCode);
+}
 }
