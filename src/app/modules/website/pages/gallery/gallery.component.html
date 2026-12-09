@@ -1,10 +1,9 @@
+
 <div class="bg-light py-4 min-vh-50">
   <div class="container">
 
-    <!-- Breadcrumb -->
     <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
 
-    <!-- Page Title & Header -->
     <div class="row align-items-center mb-4 mt-2">
       <div class="col-12">
         <h1 class="h3 fw-bold text-dark text-uppercase mb-2">
@@ -14,89 +13,95 @@
       </div>
     </div>
 
-    <!-- Loading State -->
+    <!-- Loading -->
     @if (isLoading) {
-    <div class="text-center py-5 my-5" aria-live="polite">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading gallery...</span>
+      <div class="text-center py-5 my-5" aria-live="polite">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading gallery...</span>
+        </div>
+        <p class="text-secondary mt-3 mb-0">
+          {{ isPb ? 'ਗੈਲਰੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...' : 'Loading photo gallery...' }}
+        </p>
       </div>
-      <p class="text-secondary mt-3 mb-0">
-        {{ isPb ? 'ਗੈਲਰੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...' : 'Loading photo gallery...' }}
-      </p>
-    </div>
     }
 
-    <!-- Albums Grid (3-column layout) -->
+    <!-- Album Cards -->
     @if (!isLoading && filteredAlbums.length > 0) {
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
-      @for (album of filteredAlbums; track album.id) {
-      <div class="col">
-        <div class="card border-0 rounded-0 shadow-sm overflow-hidden h-100 bg-white album-card" role="button"
-          tabindex="0" [attr.aria-label]="(isPb ? 'ਐਲਬਮ ਵੇਖੋ ' : 'View album ') + album.title"
-          (click)="openLightbox(album)" (keydown.enter)="openLightbox(album)"
-          (keydown.space)="openLightbox(album); $event.preventDefault()">
-
-          <!-- Cover Image & Overlays -->
-          <div class="position-relative overflow-hidden bg-light">
-            <div class="ratio ratio-4x3">
-              <img [src]="album.coverUrl || fallbackImage" [alt]="album.title"
-                class="object-fit-cover w-100 h-100 album-img" loading="lazy" (error)="onImageError($event)">
-            </div>
-
-            <!-- Center Circular Icon + Hover Label -->
-            <div class="position-absolute top-50 start-50 translate-middle text-center pe-none">
-              <div
-                class="rounded-circle bg-dark bg-opacity-75 text-white d-inline-flex align-items-center justify-content-center p-3 lh-1">
-                <i class="bi bi-images fs-5" aria-hidden="true"></i>
-              </div>
-              <div class="text-white small fw-bold text-uppercase mt-1 album-label">
-                {{ isPb ? 'ਵੇਖੋ' : 'VIEW GALLERY' }}
-              </div>
-            </div>
-
-            <!-- Bottom Title Banner Overlay -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+        @for (album of filteredAlbums; track album.id) {
+          <div class="col">
             <div
-              class="position-absolute bottom-0 start-0 w-100 bg-dark bg-opacity-90 text-white text-center py-2 px-3">
-              <h2 class="h6 fw-bold text-uppercase text-truncate mb-0">
-                {{ album.title }}
-              </h2>
+              class="card border-0 rounded-0 shadow-sm overflow-hidden h-100 album-card"
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="(isPb ? 'ਐਲਬਮ ਵੇਖੋ ' : 'View album ') + album.title"
+              (click)="openLightbox(album)"
+              (keydown.enter)="openLightbox(album)"
+              (keydown.space)="openLightbox(album); $event.preventDefault()">
+
+              <div class="position-relative overflow-hidden bg-light album-image-wrap">
+                <div class="ratio ratio-4x3">
+                  <img
+                    [src]="album.coverUrl || fallbackImage"
+                    [alt]="album.title"
+                    class="object-fit-cover w-100 h-100 album-img"
+                    loading="lazy"
+                    (error)="onImageError($event)">
+                </div>
+
+                <div class="album-hover-overlay">
+                  <div class="album-overlay-content text-center">
+                    <div class="album-icon rounded-circle d-inline-flex align-items-center justify-content-center">
+                      <i class="bi bi-images fs-4" aria-hidden="true"></i>
+                    </div>
+                    <div class="text-white small fw-bold text-uppercase mt-2">
+                      {{ isPb ? 'ਵੇਖੋ' : 'VIEW GALLERY' }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="album-title-overlay">
+                  <h2 class="h6 fw-bold text-uppercase text-truncate mb-0">
+                    {{ album.title }}
+                  </h2>
+                </div>
+              </div>
+
             </div>
           </div>
-
-        </div>
+        }
       </div>
-      }
-    </div>
     }
 
     <!-- Empty State -->
     @if (!isLoading && filteredAlbums.length === 0) {
-    <div class="text-center py-5 my-5 bg-white rounded-3 shadow-sm p-4">
-      <i class="bi bi-image fs-1 text-secondary opacity-50 d-block mb-3" aria-hidden="true"></i>
-      <h3 class="h5 fw-bold text-dark mb-2">
-        {{ isPb ? 'ਕੋਈ ਫੋਟੋਆਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ' : 'No Photos Available' }}
-      </h3>
-      <p class="text-secondary mb-0">
-        {{ isPb ? 'ਕੋਈ ਫੋਟੋ ਗੈਲਰੀ ਆਈਟਮ ਨਹੀਂ ਮਿਲੀ।' : 'No gallery items found.' }}
-      </p>
-    </div>
+      <div class="text-center py-5 my-5 bg-white rounded-3 shadow-sm p-4">
+        <i class="bi bi-image fs-1 text-secondary opacity-50 d-block mb-3" aria-hidden="true"></i>
+        <h3 class="h5 fw-bold text-dark mb-2">
+          {{ isPb ? 'ਕੋਈ ਫੋਟੋਆਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ' : 'No Photos Available' }}
+        </h3>
+        <p class="text-secondary mb-0">
+          {{ isPb ? 'ਕੋਈ ਫੋਟੋ ਗੈਲਰੀ ਆਈਟਮ ਨਹੀਂ ਮਿਲੀ।' : 'No gallery items found.' }}
+        </p>
+      </div>
     }
 
   </div>
 </div>
 
-<!-- Lightbox Modal (GIGW 3.0 / WCAG 2.1 AA Compliant) -->
+<!-- Lightbox -->
 @if (selectedAlbum && selectedAlbum.images.length > 0) {
-<div
-  class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-75 d-flex align-items-center justify-content-center p-3 gallery-modal-backdrop"
-  role="dialog" aria-modal="true" [attr.aria-label]="selectedAlbum.title + ' Lightbox'" (click)="closeLightbox()">
+  <div
+    class="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="selectedAlbum.title + ' Lightbox'"
+    (click)="closeLightbox()">
 
-  <div class="modal-dialog modal-lg w-100 m-0" (click)="$event.stopPropagation()">
-
-    <div class="modal-content bg-dark text-white rounded-3 shadow-lg overflow-hidden border-0">
+    <div class="gallery-lightbox-dialog" (click)="$event.stopPropagation()">
 
       <!-- Header -->
-      <div class="modal-header bg-dark border-secondary py-2 px-3">
+      <div class="gallery-lightbox-header">
         <div class="d-flex align-items-center gap-2 overflow-hidden">
           <i class="bi bi-images text-warning fs-5" aria-hidden="true"></i>
           <h2 class="h6 text-white fw-bold mb-0 text-uppercase text-truncate">
@@ -104,49 +109,103 @@
           </h2>
         </div>
 
-        <button type="button" class="btn-close btn-close-white" aria-label="Close photo gallery"
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-light border-0"
+          aria-label="Close photo gallery"
           (click)="closeLightbox()">
+          <i class="bi bi-x-lg fs-5" aria-hidden="true"></i>
         </button>
       </div>
 
-      <!-- Body / Image Viewer -->
+      <!-- Toolbar -->
+      <div class="gallery-toolbar">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button type="button" class="gallery-tool-btn" (click)="zoomOut()" [disabled]="zoomLevel <= minZoom"
+            [attr.aria-label]="isPb ? 'ਜ਼ੂਮ ਘਟਾਓ' : 'Zoom out'">
+            <i class="bi bi-zoom-out" aria-hidden="true"></i>
+          </button>
+
+          <span class="zoom-percentage">{{ zoomLevel * 100 }}%</span>
+
+          <button type="button" class="gallery-tool-btn" (click)="zoomIn()" [disabled]="zoomLevel >= maxZoom"
+            [attr.aria-label]="isPb ? 'ਜ਼ੂਮ ਵਧਾਓ' : 'Zoom in'">
+            <i class="bi bi-zoom-in" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" class="gallery-tool-btn" (click)="resetZoom()"
+            [attr.aria-label]="isPb ? 'ਜ਼ੂਮ ਰੀਸੈੱਟ ਕਰੋ' : 'Reset zoom'">
+            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="gallery-tool-btn autoplay-btn"
+          [class.active]="isAutoplay"
+          (click)="toggleAutoplay()">
+          <i class="bi" [ngClass]="isAutoplay ? 'bi-pause-fill' : 'bi-play-fill'" aria-hidden="true"></i>
+          <span>{{ isAutoplay ? (isPb ? 'ਰੋਕੋ' : 'Pause') : (isPb ? 'ਚਲਾਓ' : 'Slideshow') }}</span>
+        </button>
+      </div>
+
+      <!-- Image Viewer -->
       <div
-        class="modal-body p-0 position-relative bg-black d-flex align-items-center justify-content-center gallery-viewer">
-        <img [src]="activePhoto.url" [alt]="activePhoto.alt || selectedAlbum.title" class="img-fluid"
-          (error)="onImageError($event)">
+        class="gallery-viewer"
+        (wheel)="onViewerWheel($event)"
+        (pointermove)="onDragMove($event)"
+        (pointerup)="endDrag()"
+        (pointercancel)="endDrag()">
+
+        <img
+          [src]="activePhoto.url"
+          [alt]="activePhoto.alt || selectedAlbum.title"
+          class="gallery-viewer-image"
+          [class.is-dragging]="isDragging"
+          [class.is-zoomed]="zoomLevel > 1"
+          [style.transform]="imageTransform"
+          (pointerdown)="startDrag($event)"
+          (error)="onImageError($event)"
+          draggable="false">
 
         @if (selectedAlbum.images.length > 1) {
-        <button type="button"
-          class="btn btn-dark btn-sm rounded-circle position-absolute top-50 start-0 ms-3 translate-middle-y z-3 p-2 bg-opacity-75 border-secondary"
-          aria-label="Previous photo" (click)="prevPhoto($event)">
-          <i class="bi bi-chevron-left fs-4" aria-hidden="true"></i>
-        </button>
+          <button
+            type="button"
+            class="gallery-nav-btn gallery-prev"
+            aria-label="Previous photo"
+            (click)="prevPhoto($event)">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
 
-        <button type="button"
-          class="btn btn-dark btn-sm rounded-circle position-absolute top-50 end-0 me-3 translate-middle-y z-3 p-2 bg-opacity-75 border-secondary"
-          aria-label="Next photo" (click)="nextPhoto($event)">
-          <i class="bi bi-chevron-right fs-4" aria-hidden="true"></i>
-        </button>
+          <button
+            type="button"
+            class="gallery-nav-btn gallery-next"
+            aria-label="Next photo"
+            (click)="nextPhoto($event)">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
         }
+
+        <div class="gallery-image-hint">
+          {{ isPb ? 'ਜ਼ੂਮ ਲਈ ਸਕ੍ਰੋਲ ਕਰੋ • ਜ਼ੂਮ ਹੋਣ ਤੇ ਖਿੱਚੋ' : 'Scroll to zoom • Drag to move when zoomed' }}
+        </div>
       </div>
 
       <!-- Footer -->
-      <div class="modal-footer bg-dark border-secondary py-2 px-3 justify-content-between">
+      <div class="gallery-lightbox-footer">
         <div class="text-white small text-truncate">
           @if (stripHtml(activePhoto.caption || activePhoto.title)) {
-          <span>{{ stripHtml(activePhoto.caption || activePhoto.title) }}</span>
+            <span>{{ stripHtml(activePhoto.caption || activePhoto.title) }}</span>
           } @else {
-          <span>{{ selectedAlbum.title }}</span>
+            <span>{{ selectedAlbum.title }}</span>
           }
         </div>
 
-        <span class="badge bg-secondary bg-opacity-75 text-white">
+        <span class="badge bg-secondary text-white flex-shrink-0">
           {{ activePhotoIndex + 1 }} / {{ selectedAlbum.images.length }}
         </span>
       </div>
 
     </div>
-
   </div>
-</div>
 }

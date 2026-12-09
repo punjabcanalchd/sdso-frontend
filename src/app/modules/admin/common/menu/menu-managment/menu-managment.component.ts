@@ -460,37 +460,6 @@ export class MenuManagementComponent implements OnInit, OnDestroy {
           event.row.status
         );
 }
-  // console.log('Full Row:', event.row);
-  // console.log('Encrypted public_id:', event.row.menu_id);
-  // console.log('Current Status:', event.row.status);
-
-  // const newStatus =
-  //   (event.row.status == 1 ||
-  //    event.row.status === true ||
-  //    event.row.status === '1') ? 0 : 1;
-
-  // console.log('New Status:', newStatus);
-
-  // this.api.post(
-  //   `/admin/menus/${encodeURIComponent(event.row.menu_id)}/status`,
-  //   { status: newStatus }
-  // ).subscribe({
-  //   next: (res: any) => {
-  //     console.log('Status API Response:', res);
-
-  //     this.toast.show(
-  //       'success',
-  //       newStatus === 1 ? 'Menu status is now Active!' : 'Menu status is now Inactive!'
-  //     );
-
-  //     this.fetchMenus();
-  //   },
-  //   error: (err) => {
-  //     console.error('Status API Error:', err);
-  //     this.toast.show('error', err.error?.message || 'Status update failed');
-  //   }
-  // });
-
   }
 
 handleFormSubmit(event: any) {
@@ -578,56 +547,6 @@ handleFormSubmit(event: any) {
   });
 }
 
-
-  // handleFormSubmit(event: any) {
-  //   let payload = { ...(event.formValue ? event.formValue : event) };
-
-  //   payload.status = payload.status ? 1 : 0;
-  //   payload.parent_id = payload.parent_id ? Number(payload.parent_id) : null;
-  //   payload.sort_order = (payload.sort_order !== null && payload.sort_order !== undefined && payload.sort_order !== '') ? Number(payload.sort_order) : 0;
-
-  //   if (payload.link_type !== '' && payload.link_type !== null && payload.link_type !== undefined) {
-  //     payload.link_type = Number(payload.link_type);
-  //   } else {
-  //     payload.link_type = null;
-  //   }
-
-  //   if (payload.link_type === 0) {
-  //     payload.page_id = payload.page_id ? Number(payload.page_id) : null;
-  //     payload.external_link = null;
-  //   } else if (payload.link_type === 3) {
-  //     payload.page_id = null;
-  //     payload.external_link = payload.category_link || null;
-  //   } else if (payload.link_type === 1 || payload.link_type === 2) {
-  //     payload.page_id = null;
-  //     payload.external_link = payload.external_link ? payload.external_link.trim() : null;
-  //   } else {
-  //     payload.page_id = null;
-  //     payload.external_link = null;
-  //   }
-
-  //   delete payload.category_link;
-  //   delete payload.parent_id_pb;
-  //   delete payload.same_as_english;
-
-  //   const apiCall = this.isEditMode
-  //     ? this.api.post(`/admin/menus/${this.editingMenuId}/update`, payload)
-  //     : this.api.post('/admin/menus', payload);
-  //   apiCall.subscribe({
-  //     next: () => {
-  //       this.toast.show('success', 'Menu saved successfully!');
-  //       this.fetchMenus();
-  //       this.fetchParentMenus();
-
-  //       this.menuModal.close();
-
-  //     },
-  //     error: (err) => {
-  //       const backendMessage = err.error?.message || 'Failed to save menu. Please check the fields.';
-  //       this.toast.show('error', backendMessage);
-  //     }
-  //   });
-  // }
 
 
   updateMenuStatus(
