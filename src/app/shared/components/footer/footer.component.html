@@ -14,7 +14,7 @@
       </h5>
 
       <ul class="list-unstyled mb-0">
-        @for (link of col.links; track link.label) {
+        @for (link of col.links; track $index) {
           <li class="mb-2">
             @if (link.external) {
               <a [href]="link.url" target="_blank" rel="noopener noreferrer"
@@ -98,8 +98,10 @@
 
           <!-- Logos duplicated for seamless loop -->
           @for (logo of scrollLogos; track $index) {
-          <a [href]="logo.linkUrl" class="gov-logo-item" role="listitem" target="_blank" rel="noopener noreferrer"
-            [attr.aria-label]="logo.name + ' (opens in new tab)'">
+          <a [href]="logo.linkUrl" class="gov-logo-item" role="listitem"
+            [attr.target]="(logo.linkUrl && logo.linkUrl !== '#') ? '_blank' : null"
+            [attr.rel]="(logo.linkUrl && logo.linkUrl !== '#') ? 'noopener noreferrer' : null"
+            [attr.aria-label]="logo.name + ((logo.linkUrl && logo.linkUrl !== '#') ? ' (opens in new tab)' : '')">
             <img [src]="logo.imageUrl" [alt]="logo.name" class="gov-logo-img-scroll" loading="eager"
               onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');" />
             <!-- Placeholder -->

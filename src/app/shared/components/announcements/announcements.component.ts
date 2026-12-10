@@ -16,6 +16,7 @@ import { NoticeBoardComponent } from '../../../modules/website/components/notice
 export interface ImportantLink {
   template_id: number;
   public_id: string;
+  encrypted_id?: string;
   name: string;
   url: string | null;
   route: string | null;
@@ -118,12 +119,18 @@ export class Announcements implements OnInit, OnDestroy {
     if (isExternal && extUrl) {
       url = /^https?:\/\//i.test(extUrl) ? extUrl : '/' + extUrl.replace(/^\/+/, '');
     } else {
-      const encodedId = item.public_id || item.template_id;
-      const targetPath = extUrl || item.url || (encodedId ? `/noticeboard/${encodedId}` : null);
-      if (targetPath) {
-        route = this.getLocalizedRoute(targetPath, true);
-        url = route;
+      const lang = this.languageService.getCurrentLang() || 'en';
+      const encodedId = item.encrypted_id || item.public_id || item.template_id;
+      const apiUrl = (item.url || '').trim();
+
+      if (/^\/?(noticeboard|media|pages)\/(en|pb)\//i.test(apiUrl)) {
+        route = apiUrl.startsWith('/') ? apiUrl : '/' + apiUrl;
+      } else if (encodedId && (!extUrl || /^\/?noticeboard(\/\d+)?\/?$/i.test(extUrl))) {
+        route = `/noticeboard/${lang}/${encodedId}`;
+      } else if (extUrl || apiUrl) {
+        route = this.getLocalizedRoute(extUrl || apiUrl);
       }
+      url = route;
     }
 
     const rawAccess = item.access_type ?? parsedDesc.access_type ?? 1;
@@ -132,6 +139,7 @@ export class Announcements implements OnInit, OnDestroy {
     return {
       template_id: item.template_id,
       public_id: item.public_id || '',
+      encrypted_id: item.encrypted_id || '',
       name: displayName,
       url,
       route,

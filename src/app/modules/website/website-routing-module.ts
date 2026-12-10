@@ -70,6 +70,10 @@ const websiteChildren: Routes = [
   { path: 'noticeboard/forms&proformas', component: FormsPerformaComponent },
 
   { path: 'cons', component: UnderProgressComponent },
+  { path: 'privacy-policy', component: UnderProgressComponent },
+  { path: 'terms', component: UnderProgressComponent },
+  { path: 'accessibility-statement', component: UnderProgressComponent },
+  { path: 'sitemap', component: UnderProgressComponent },
   { path: 'search', component: SearchComponent },
 
   // Redirects

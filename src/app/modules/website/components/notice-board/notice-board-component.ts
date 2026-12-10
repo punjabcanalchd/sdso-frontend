@@ -68,7 +68,7 @@ export class NoticeBoardComponent implements OnInit, OnDestroy {
             id: cat.id,
             name: (isPb && cat.name_pb) ? cat.name_pb : cat.name,
             name_pb: cat.name_pb,
-            route: `/${currentLanguage}/noticeboard/${cat.public_id || cat.id}`,
+            route: `/noticeboard/${currentLanguage}/${cat.encrypted_id || cat.public_id || cat.id}`,
             notices: (cat.notices || []).map((n: any) => ({
               id: n.id,
               title: this.cleanTitle((isPb && n.title_pb) ? n.title_pb : n.title),

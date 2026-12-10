@@ -1,3 +1,12 @@
+<div class="container-fluid px-0">
+  <img
+    [src]="bannerUrl"
+    [alt]="getCategoryName() || ('NOTICEBOARD.TITLE' | translate)"
+    class="img-fluid w-100 page-banner"
+    (error)="onBannerError()"
+  />
+</div>
+
 <div class="container mt-4">
   <h3>{{ 'NOTICEBOARD.TITLE' | translate }}</h3>
   @if (loading) {
@@ -21,7 +30,7 @@
       <li class="nav-item tab_item">
 
         <a class="text-decoration-none"
-          [routerLink]="getDetailRoute(categoryData.public_id || categoryData.template_id)">
+          [routerLink]="getDetailRoute(categoryData.encrypted_id || categoryData.public_id || categoryData.template_id)">
 
           <button class="nav-link custom_tab_link" [class.active]="cid === categoryData.template_id" type="button">
 
