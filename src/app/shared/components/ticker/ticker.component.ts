@@ -5,6 +5,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../../core/services/api.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { SiteSettingsService } from '../../../core/services/site-settings.service';
 
 export interface TickerItem {
   id?: number;
@@ -27,13 +28,25 @@ export class TickerComponent implements OnInit, OnDestroy {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
   private languageService = inject(LanguageService);
+  private siteSettingsService = inject(SiteSettingsService);
 
   isPaused = false;
   isLoading = false;
   tickerItems: TickerItem[] = [];
+  lnBgColor: string | null = null;
+  lnTxtColor: string | null = null;
   private langSub?: Subscription;
+  private settingsSub?: Subscription;
 
   ngOnInit(): void {
+    this.settingsSub = this.siteSettingsService.settings$.subscribe((settings) => {
+      if (settings) {
+        this.lnBgColor = settings.ln_bg_color || null;
+        this.lnTxtColor = settings.ln_txt_color || null;
+        this.cdr.markForCheck();
+      }
+    });
+
     this.langSub = this.languageService.currentLang$.subscribe(() => {
       this.loadTickerItems();
     });
@@ -41,6 +54,7 @@ export class TickerComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.langSub?.unsubscribe();
+    this.settingsSub?.unsubscribe();
   }
 
   loadTickerItems(): void {
@@ -51,6 +65,11 @@ export class TickerComponent implements OnInit, OnDestroy {
     this.api.get<any>(`/front/home/${currentLanguage}`).subscribe({
       next: (res) => {
         this.isLoading = false;
+        const settings = res?.data?.settings;
+        if (settings) {
+          this.lnBgColor = settings.ln_bg_color || this.lnBgColor;
+          this.lnTxtColor = settings.ln_txt_color || this.lnTxtColor;
+        }
         const tickerData = res?.data?.ticker || (Array.isArray(res?.data) ? res.data : []);
         if (Array.isArray(tickerData) && tickerData.length > 0) {
           this.tickerItems = tickerData.map((item: any) => ({

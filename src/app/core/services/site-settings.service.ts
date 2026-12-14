@@ -25,6 +25,9 @@ export interface SiteSettings {
   headline?: string;
   site_icon?: string | null;
   default_banner?: string | null;
+  ln_bg_color?: string | null;
+  ln_txt_color?: string | null;
+  file_size_status?: boolean;
   officials_enabled?: boolean;
   chief_minister?: SiteMinisterInfo;
   cabinet_minister?: SiteMinisterInfo;

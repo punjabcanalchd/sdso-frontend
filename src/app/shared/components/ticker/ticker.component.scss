@@ -1,3 +1,18 @@
+.ticker-bar {
+  background-color: var(--ln-bg-color, var(--bs-warning-bg-subtle, #fff3cd));
+  color: var(--ln-txt-color, var(--bs-dark, #212529));
+}
+
+.ticker-text,
+.ticker-link {
+  color: var(--ln-txt-color, var(--bs-dark, #212529));
+}
+
+.ticker-separator {
+  color: var(--ln-txt-color, var(--bs-secondary-color, #6c757d));
+  opacity: 0.7;
+}
+
 .ticker-animation-track {
   display: inline-flex;
   white-space: nowrap;
