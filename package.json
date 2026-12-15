@@ -28,7 +28,6 @@
     "jsencrypt": "^3.5.4",
     "ng-apexcharts": "^2.4.0",
     "rxjs": "~7.8.0",
-    "tinymce": "^8.8.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

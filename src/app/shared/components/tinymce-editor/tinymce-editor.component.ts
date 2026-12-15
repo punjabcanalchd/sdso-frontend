@@ -10,34 +10,10 @@ import {
   OnChanges,
   SimpleChanges
 } from '@angular/core';
-
 import { ToastService } from '../../services/toast.service';
 
-import tinymce from 'tinymce';
-import 'tinymce/icons/default';
-import 'tinymce/themes/silver';
-import 'tinymce/models/dom';
-
-import 'tinymce/plugins/advlist';
-import 'tinymce/plugins/autolink';
-import 'tinymce/plugins/lists';
-import 'tinymce/plugins/link';
-import 'tinymce/plugins/image';
-import 'tinymce/plugins/charmap';
-import 'tinymce/plugins/anchor';
-import 'tinymce/plugins/searchreplace';
-import 'tinymce/plugins/visualblocks';
-import 'tinymce/plugins/code';
-import 'tinymce/plugins/fullscreen';
-import 'tinymce/plugins/insertdatetime';
-import 'tinymce/plugins/media';
-import 'tinymce/plugins/table';
-import 'tinymce/plugins/preview';
-import 'tinymce/plugins/help';
-import 'tinymce/plugins/wordcount';
-
-// declare const tinymce:any;
-
+declare const tinymce: any;
+ 
 @Component({
   selector: 'app-tinymce-editor',
   standalone: true,
@@ -46,314 +22,265 @@ import 'tinymce/plugins/wordcount';
 })
 export class TinymceEditorComponent
   implements AfterViewInit, OnDestroy, OnChanges {
-
-  @ViewChild('editor')
-  editor!: ElementRef;
-
-  @ViewChild('fileInput')
-  fileInput!: ElementRef<HTMLInputElement>;
-
-  @Input()
-  value = '';
-
-  @Output()
-  valueChange = new EventEmitter<string>();
-
-  currentEditor: any = null;
-
-  editorInitialized = false;
-
-  private pendingValue =  '';
-  private isDestroyed = false;
-
+ 
+  private static focusinListenerAdded = false;
+ 
   constructor(
     private toast: ToastService
-  ) {}
-
-  // ---------------------------------------------------------
-  // TinyMCE INITIALIZATION
-  // ---------------------------------------------------------
-
-  ngAfterViewInit(): void {
-    
-
-    if(this.isDestroyed || !this.editor?.nativeElement) 
-      {
-          return;
-      }
-
-    tinymce.init({
-
-      target: this.editor.nativeElement,
-
-      base_url: '/tinymce/tinymce',
-
-      suffix: '.min',
-
-      license_key: 'gpl',
-
-      promotion: false,
-
-      branding: false,
-
-      height: 450,
-
-      toolbar_mode: 'wrap',
-
-      plugins: [
-        'advlist',
-        'autolink',
-        'lists',
-        'link',
-        'image',
-        'charmap',
-        'anchor',
-        'searchreplace',
-        'visualblocks',
-        'code',
-        'fullscreen',
-        'insertdatetime',
-        'media',
-        'table',
-        'preview',
-        'help',
-        'wordcount'
-      ],
-
-      toolbar:
-        'undo redo | blocks | bold italic underline forecolor backcolor | ' +
-        'alignleft aligncenter alignright alignjustify | ' +
-        'bullist numlist outdent indent | link image media table | ' +
-        'uploadFile | code fullscreen preview | removeformat | help',
-
-      skin: 'oxide',
-
-      setup: (editor: any) => {
-
-         if (this.isDestroyed) {
-          return;
+  ) {
+    TinymceEditorComponent.initFocusinHandler();
+  }
+ 
+  /**
+   * Fix for Bootstrap modal focus
+   */
+  private static initFocusinHandler(): void {
+    if (TinymceEditorComponent.focusinListenerAdded || typeof document === 'undefined') {
+      return;
+    }
+    document.addEventListener(
+      'focusin',
+      (e: Event) => {
+        const target = e.target as Element | null;
+        if (
+          target?.closest?.(
+            '.tox-tinymce-aux, .moxman-window, .tam-assetmanager-root, .tox'
+          )
+        ) {
+          e.stopImmediatePropagation();
         }
-
-
-        this.currentEditor = editor;
-
-        // -----------------------------------------------
-        // EDITOR INITIALIZED
-        // -----------------------------------------------
-
-        editor.on('init', () => {
-
-          if (this.isDestroyed ) {
-          return;
-         }
-
-          this.editorInitialized = true;
-
-          const initialValue =
-            this.pendingValue || this.value || '';          
-
-          editor.setContent(initialValue);
-
-          this.pendingValue = '';
-        });
-
-        // -----------------------------------------------
-        // EDITOR VALUE CHANGED
-        // -----------------------------------------------
-
-        editor.on('input change undo redo', () => {
-
-          if (this.isDestroyed) {
-            return;
-          }
-
-          try {
-
-            const content =
-              editor.getContent();
-
-            this.valueChange.emit(content);
-
-          } catch (error) {
-
-            console.warn(
-              'TinyMCE event error:',
-              error
-            );
-
-          }
-        });
-
-        // -----------------------------------------------
-        // UPLOAD FILE BUTTON
-        // -----------------------------------------------
-
-        editor.ui.registry.addButton('uploadFile', {
-
-          icon: 'upload',
-
-          onAction: () => {
-
-            if (
-            this.isDestroyed ||
-            !this.fileInput?.nativeElement
-          ) {
-            return;
-          }
-
-          this.fileInput.nativeElement.click();
-        
-
-          }
-
-        });
-
-      }
-
-    });
+      },
+      true
+    );
+    TinymceEditorComponent.focusinListenerAdded = true;
   }
-
-  // ---------------------------------------------------------
-  // INPUT VALUE CHANGE
-  // ---------------------------------------------------------
-
+ 
+  @ViewChild('editor')
+  editor!: ElementRef;
+ 
+  @ViewChild('fileInput')
+  fileInput!: ElementRef<HTMLInputElement>;
+ 
+  @Input()
+  value = '';
+ 
+  @Output()
+  valueChange = new EventEmitter<string>();
+ 
+  currentEditor: any;
+  isEditorReady = false;
+ 
   ngOnChanges(changes: SimpleChanges): void {
-
-    if (!changes['value'] || this.isDestroyed) {
-      return;
-    }
-
-    const newValue =
-      changes['value'].currentValue || '';
-
-    // TinyMCE is not initialized yet
-    if (!this.currentEditor || !this.editorInitialized) {
-
-      this.pendingValue = newValue;
-
-      return;
-    }
-
-    // TinyMCE is already initialized
-    const currentContent =
-      this.currentEditor.getContent();
-
-    if (currentContent !== newValue) {   
-
-      this.currentEditor.setContent(newValue);
+    if (changes['value'] && this.currentEditor && this.isEditorReady) {
+      const newValue = changes['value'].currentValue || '';
+      if (this.currentEditor.getContent() !== newValue) {
+        this.currentEditor.setContent(newValue);
+      }
     }
   }
+ 
+async ngAfterViewInit(): Promise<void> {
 
-  // ---------------------------------------------------------
-  // FILE UPLOAD
-  // ---------------------------------------------------------
+  try {
 
-  uploadFile(event: any): void {
+    await this.loadTinymceScript();
+
+    const tiny = (window as any).tinymce;
+
+    if (!tiny) {
+      throw new Error('TinyMCE is not available.');
+    }
+
+    this.initEditor();
+
+  } catch (error) {
+
+    console.error('TinyMCE initialization error:', error);
+
+  }
+
+}
+
+
+
+private static tinymceLoading: Promise<void> | null = null;
+
+private loadTinymceScript(): Promise<void> {
+
+  const tiny = (window as any).tinymce;
+
+  if (tiny) {
+    return Promise.resolve();
+  }
+
+  if (!TinymceEditorComponent.tinymceLoading) {
+
+    TinymceEditorComponent.tinymceLoading =
+      new Promise<void>((resolve, reject) => {
+
+        const script = document.createElement('script');
+
+        script.src = '/lib/tinymce/js/tinymce/tinymce.min.js';
+
+        script.onload = () => {
+
+          if ((window as any).tinymce) {
+            resolve();
+          } else {
+            TinymceEditorComponent.tinymceLoading = null;
+            reject(new Error('TinyMCE loaded but not initialized.'));
+          }
+
+        };
+
+        script.onerror = () => {
+          TinymceEditorComponent.tinymceLoading = null;
+          reject(new Error('Unable to load TinyMCE script.'));
+        };
+
+        document.head.appendChild(script);
+
+      });
+  }
+
+  return TinymceEditorComponent.tinymceLoading;
+}
+
+  private initEditor(): void {
+    tinymce.init({
+ 
+      target: this.editor.nativeElement,
+ 
+     base_url: '/lib/tinymce/js/tinymce',
+ 
+      suffix: '.min',
+ 
+      license_key: 'gpl',
+ 
+      promotion: false,
+ 
+      branding: false,
+ 
+      height: 450,
+        // height: 450,
+ 
+      toolbar_mode: 'wrap',
+ 
+    plugins: [
+      'advlist',
+      'autolink',
+      'lists',
+      'link',
+      'image',
+      'charmap',
+      'anchor',
+      'searchreplace',
+      'visualblocks',
+      'code',
+      'fullscreen',
+      'insertdatetime',
+      'media',
+      'table',
+      'preview',
+      'help',
+      'wordcount'
+    ],
+ 
+  toolbar:
+    'undo redo | blocks | bold italic underline forecolor backcolor | ' +
+    'alignleft aligncenter alignright alignjustify | ' +
+    'bullist numlist outdent indent | link image media table | ' +
+    'uploadFile | code fullscreen preview | removeformat | help',
+     skin: 'oxide',
+ 
+     content_style: `body { font-family: Roboto, "Helvetica Neue", sans-serif; font-size: 15px; line-height: 1.6; padding: 12px 16px; color: #212121; }
+       .tinymce-file-attachment { display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:6px; background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; text-decoration:none; font-weight:500; }
+       .tinymce-file-ext { font-size:0.75em; opacity:0.7; }`,
+ 
+      setup: (editor: any) => {
+ 
+        this.currentEditor = editor;
+ 
+       
+ 
+        editor.on('init', () => {
+          this.isEditorReady = true;
+          editor.setContent(this.value || '');
+        });
+ 
+        editor.on('keyup change', () => {
+ 
+          this.valueChange.emit(editor.getContent());
+ 
+        });
+ 
+        editor.ui.registry.addButton('uploadFile', {
+ 
+          icon: 'upload',
+ 
+          onAction: () => {
+ 
+            this.fileInput.nativeElement.click();
+ 
+          }
+ 
+        });
+ 
+      }
+ 
+    });
  
   }
-
-  // ---------------------------------------------------------
-  // FILE SELECTED
-  // ---------------------------------------------------------
-
-  onFileSelected(event: Event): void {
-
-    const input =
-      event.target as HTMLInputElement;
-
-    const file =
-      input.files?.[0];
-
-    if (!file || !this.currentEditor) {
-      return;
+ 
+  uploadFile(event: any) {
+ 
+    console.log(event.target.files);
+ 
+  }
+ 
+  ngOnDestroy() {
+    this.isEditorReady = false;
+    if (this.currentEditor) {
+      this.currentEditor.destroy();
     }
-
+  }
+ 
+ 
+ 
+  
+  // Called when user picks a file from the OS dialog
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file  = input.files?.[0];
+    if (!file || !this.currentEditor) return;
+ 
     const allowedTypes = [
       'application/pdf',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     ];
-
+ 
     if (!allowedTypes.includes(file.type)) {
-
+      // this.snackBar.open('Only PDF and DOCX files are allowed.', 'Close', { duration: 3000 });
       this.toast.error(
         'Only PDF and DOCX files are allowed.'
       );
-
       input.value = '';
-
       return;
     }
-
-    const url =
-      URL.createObjectURL(file);
-
-    const ext =
-      file.name
-        .split('.')
-        .pop()
-        ?.toUpperCase() ?? 'FILE';
-
-    const html = `
-      <p>
-        <a
-          href="${url}"
-          target="_blank"
-          rel="noopener noreferrer"
-          style="
-            display:inline-flex;
-            align-items:center;
-            gap:6px;
-            padding:6px 14px;
-            border-radius:6px;
-            background:#eff6ff;
-            color:#2563eb;
-            border:1px solid #bfdbfe;
-            text-decoration:none;
-            font-weight:500;
-          "
-        >
-          📎 ${file.name}
-
-          <span
-            style="
-              font-size:0.75em;
-              opacity:0.7;
-            "
-          >
-            [${ext}]
-          </span>
-        </a>
-      </p>
-    `;
-
+ 
+    // Create a temporary object URL and insert a download link into the editor
+    const url  = URL.createObjectURL(file);
+    const ext  = file.name.split('.').pop()?.toUpperCase() ?? 'FILE';
+    const html = `<p>
+      <a href="${url}" target="_blank" rel="noopener noreferrer" class="tinymce-file-attachment">
+        📎 ${file.name} <span class="tinymce-file-ext">[${ext}]</span>
+      </a>
+    </p>`;
+ 
     this.currentEditor.insertContent(html);
-
+ 
+    // Reset so the same file can be re-selected if needed
     input.value = '';
   }
-
-  // ---------------------------------------------------------
-  // DESTROY
-  // ---------------------------------------------------------
-
-  ngOnDestroy(): void {
-      this.isDestroyed = true;
-
-  if (this.currentEditor) {
-    try {
-      // Remove TinyMCE event listeners first
-      this.currentEditor.off();
-
-      // Properly remove the editor and its DOM/event references
-      this.currentEditor.remove();
-    } catch (error) {
-      console.warn('TinyMCE cleanup error:', error);
-    }
-
-    this.currentEditor = null;
-  }
-
-  this.editorInitialized = false;
-  this.pendingValue = '';
-}
 }
