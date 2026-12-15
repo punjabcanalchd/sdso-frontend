@@ -11,8 +11,8 @@
           <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
 
             <h2 id="ann-heading" class="h5 mb-0 d-flex align-items-center gap-2">
-              <span class="material-icons small" aria-hidden="true">
-                notifications
+              <span class="bi bi-bell small" aria-hidden="true">
+                <!-- notifications -->
               </span>
               {{ 'HOME.ANNOUNCEMENTS' | translate }}
             </h2>
@@ -23,8 +23,8 @@
               aria-label="View all announcements">
 
               {{ 'HOME.VIEW_ALL' | translate }}
-              <span class="material-icons small" aria-hidden="true">
-                arrow_forward
+              <span class="bi bi-arrow-right small" aria-hidden="true">
+                <!-- arrow_forward -->
               </span>
             </a>
 
@@ -51,7 +51,7 @@
           <div class="card-header bg-primary text-white">
 
             <h2 class="h5 mb-0 d-flex align-items-center gap-2">
-              <span class="material-icons small" aria-hidden="true">
+              <span class="bi bi-link-45deg small" aria-hidden="true">
                 link
               </span>
               {{ 'HOME.IMPORTANT_LINKS' | translate }}
@@ -78,17 +78,16 @@
                         rel="noopener noreferrer"
                         class="text-decoration-none d-flex align-items-center gap-2"
                         [attr.aria-label]="link.name + ' (opens in new tab)'">
-                        <span class="material-icons small" aria-hidden="true">
-                          open_in_new
-                        </span>
+                        <span class="bi bi-box-arrow-up-right small" aria-hidden="true"></span>
+                                                  
                         <span>{{ link.name }}</span>
                       </a>
                     } @else if (link.route) {
                       <a
                         [routerLink]="link.route"
                         class="text-decoration-none d-flex align-items-center gap-2">
-                        <span class="material-icons small" aria-hidden="true">
-                          open_in_new
+                        <span class="bi bi-box-arrow-up-right small" aria-hidden="true">
+                          <!-- open_in_new -->
                         </span>
                         <span>{{ link.name }}</span>
                       </a>

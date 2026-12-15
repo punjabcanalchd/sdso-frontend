@@ -90,7 +90,8 @@
         <div class="gov-logo-fade gov-logo-fade-left" aria-hidden="true"></div>
         <button class="gov-logo-arrow gov-logo-arrow-left" type="button" (click)="scrollLeft()"
           aria-label="Scroll partners left">
-          <span class="material-icons" aria-hidden="true">chevron_left</span>
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+         
         </button>
 
         <!-- Scrolling track -->
@@ -106,7 +107,7 @@
               onerror="this.classList.add('d-none');this.nextElementSibling.classList.remove('d-none');" />
             <!-- Placeholder -->
             <div class="gov-logo-placeholder-scroll d-none" aria-hidden="true">
-              <span class="material-icons" aria-hidden="true">business</span>
+             <i class="bi bi-building" aria-hidden="true"></i>
               <span>{{ logo.name }}</span>
             </div>
           </a>
@@ -117,7 +118,7 @@
         <!-- Right fade + arrow -->
         <button class="gov-logo-arrow gov-logo-arrow-right" type="button" (click)="scrollRight()"
           aria-label="Scroll partners right">
-          <span class="material-icons" aria-hidden="true">chevron_right</span>
+         <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </button>
         <div class="gov-logo-fade gov-logo-fade-right" aria-hidden="true"></div>
 
