@@ -559,17 +559,12 @@ handleFormSubmit(event: any) {
   const statusValue =
     status === true || status === 1 || status === 1 ? 1 : 0;
 
-  console.log('Encrypted Menu Public ID:', publicId);
-  console.log('Updated Status:', statusValue);
-
   this.api.post(
     `/admin/menus/${encodeURIComponent(publicId)}/status`,
     { status: statusValue }
   ).subscribe({
 
     next: (res: any) => {
-
-      console.log('Status updated successfully:', res);
 
       this.toast.show(
         'success',

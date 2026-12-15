@@ -87,9 +87,7 @@ export class MultiFormWizardComponent implements OnInit, AfterViewInit {
   }
 
   nextForm() {
-console.log("check next step");
     const form = this.dynamicForm.form;
-console.log("check form",form);
 
     form.markAllAsTouched();
 
@@ -162,7 +160,6 @@ onSubmitSuccess(res: any) {
   submitAll() {
     this.saveCurrentFormData();
     // Emit or process all form data
-    console.log('All Form Data:', this.formData);
   }
 
 
@@ -196,8 +193,6 @@ onSubmitSuccess(res: any) {
   }
 }
 onCurrentStepSubmit(data: any) {
-
-  console.log(data);
 
   // Call API here
 

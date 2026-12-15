@@ -125,10 +125,6 @@ export class AuthService {
   sendOtp(mobileNumber: string): Observable<any> {
     const formData = new FormData();
     formData.append('mobileNumber', mobileNumber);
-
-    console.log('Sending OTP to:', '/auth/sendOtp');
-    console.log('With mobile:', mobileNumber);
-
     // Use ApiService instead of direct HttpClient
     return this.api.post('/auth/sendOtp', formData);
   }
@@ -137,8 +133,6 @@ export class AuthService {
    * Verify OTP - Using ApiService consistently
    */
   verifyOtp(payload: any): Observable<any> {
-    console.log('Verifying OTP at:', '/auth/verifyOtp');
-    console.log('With payload:', payload);
 
     // Use ApiService instead of HttpClient
     return this.api.post('/auth/verifyOtp', payload);

@@ -53,7 +53,7 @@ export class NoticeboardMainComponent implements OnInit {
       next: (res) => {
 
         this.isLoading = false;
-          console.log("NOTICE==",res);
+
 
         if (res?.success && Array.isArray(res?.data?.noticeboardTabs)) {
 
@@ -74,8 +74,6 @@ export class NoticeboardMainComponent implements OnInit {
         } else {
           this.documents = [];
         }
-
-        console.log('Noticeboard Data:', this.documents);
 
         this.cdr.markForCheck();
       },

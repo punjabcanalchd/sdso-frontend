@@ -258,7 +258,6 @@ export class SmsTemplatesListComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('SMSTemplate', SMSTemplate);
         form.patchValue({
           name_en: SMSTemplate.name_en || '',
           name_pb: SMSTemplate.name_pb || '',

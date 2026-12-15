@@ -233,7 +233,7 @@ export class SandesTemplatesListComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('SandesTemplate', SandesTemplate);
+
         form.patchValue({
           name_en: SandesTemplate.name_en || '',
           name_pb: SandesTemplate.name_pb || '',

@@ -151,7 +151,6 @@ export class DesignationsComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });

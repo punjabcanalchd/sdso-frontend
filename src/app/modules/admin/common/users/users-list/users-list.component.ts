@@ -294,7 +294,6 @@ officeLevelNameToPublicId: Record<string, string> = {};
       },
 
       error: err => {
-        console.log(err);
       }
 
     });

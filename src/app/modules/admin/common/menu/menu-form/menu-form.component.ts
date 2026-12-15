@@ -95,7 +95,6 @@ export class MenuFormComponent implements OnInit {
 
       // Grab the data passed in the router state
      const state = history.state;
-     console.log("State==",state);
       if (state && state.menuData) {
         this.formInitialData = {
           ...state.menuData,

@@ -98,7 +98,7 @@ export class States implements OnInit {
         if (!form) {
           return;
         }
-        console.log('state', state);
+
         form.patchValue({
           name_en: state.name_en || '',
           name_pb: state.name_pb || '',
@@ -152,7 +152,7 @@ export class States implements OnInit {
       },
 
       error: err => {
-        console.log(err);
+      
       }
 
     });
@@ -287,7 +287,6 @@ export class States implements OnInit {
   }
 
   handleAction(event: any): void {
-    console.log(event.row.id);
     if (event.action === 'edit' || event.actionName === 'edit') {
         this.openEditModal(event.row);
     } else if (event.action === 'delete') {

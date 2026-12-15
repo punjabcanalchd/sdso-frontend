@@ -75,7 +75,6 @@ export class ActivityLogsComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -148,7 +147,6 @@ export class ActivityLogsComponent implements OnInit {
   }
 
   handleAction(event: any): void {
-    console.log('event', event);
     if (event.action === 'show' || event.actionName === 'show') {
         this.router.navigate(['/admin/logs', event.row.id]);
     }

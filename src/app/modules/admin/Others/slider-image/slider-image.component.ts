@@ -107,7 +107,6 @@ export class SliderImageComponent implements OnInit {
         this.sliderName = this.imageType === 'gif' ? `${baseName} (GIF)` : baseName;
       },
       error: (err: any) => {
-        console.log('Failed to load slider name:', err);
       }
     });
   }
@@ -201,7 +200,6 @@ export class SliderImageComponent implements OnInit {
   }
 
   handleAction(event: any): void {
-    console.log('Action event:', event);
 
     const action = event?.action || event?.actionName;
     const row = event?.row;
@@ -216,9 +214,6 @@ export class SliderImageComponent implements OnInit {
       );
       return;
     }
-
-    console.log('Action:', action);
-    console.log('Encrypted slider image ID:', imageId);
 
     switch (action) {
 
@@ -258,8 +253,6 @@ export class SliderImageComponent implements OnInit {
           event?.status ?? row?.status
         );
 
-        console.log('New status:', newStatus);
-
         this.updateSliderImageStatus(
           sliderId,
           imageId,
@@ -280,8 +273,6 @@ export class SliderImageComponent implements OnInit {
       .getSliderImageById(imageId)
       .subscribe({
         next: (res: any) => {
-          console.log('Slider image details:', res);
-
           this.sliderImageModal?.open();
         },
         error: (error: any) => {
@@ -463,7 +454,6 @@ export class SliderImageComponent implements OnInit {
       .getSliderImageById(imageId)
       .subscribe({
         next: (res: any) => {
-          console.log('Slider Image response:', res);
 
           if (!res.data) {
             console.error('Slider image data not found');
@@ -477,16 +467,6 @@ export class SliderImageComponent implements OnInit {
             ? `${environment.baseUrl}/${imageData.image_name}`
             : '';
 
-
-          console.log('Image name:', imageData.image_name);
-          console.log('Base URL:', environment.baseUrl);
-          console.log(
-            'Final Image URL:',
-            imageData.image_name
-              ? `${environment.baseUrl}/${imageData.image_name}`
-              : ''
-          );
-
           const patchValue = {
             image: imageData.image_name ?? '',
             title: imageData.title ?? '',
@@ -494,8 +474,6 @@ export class SliderImageComponent implements OnInit {
             link: imageData.link ?? '',
             status: !!imageData.status
           };
-
-          console.log('Slider Image patch value:', patchValue);
 
           this.formInitialData = patchValue;
 
@@ -517,8 +495,6 @@ export class SliderImageComponent implements OnInit {
             }
 
             form.patchValue(patchValue);
-
-            console.log('After patch:', form.value);
 
             this.cdr.detectChanges();
           }, 300);
@@ -545,9 +521,6 @@ export class SliderImageComponent implements OnInit {
 
   onSubmit(formValue: any): void {
     const formData = new FormData();
-
-    console.log('FORM VALUE:', formValue);
-    console.log('IMAGE:', formValue.image);
 
     if (formValue.image instanceof File) {
       formData.append('image', formValue.image);

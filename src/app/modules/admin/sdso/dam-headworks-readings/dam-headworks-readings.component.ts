@@ -151,7 +151,6 @@ export class DamHeadworksReadingsComponent  implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });

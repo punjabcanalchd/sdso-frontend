@@ -100,7 +100,6 @@ export class DamHeadworksComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('DamHeadWorks', DamHeadWorks);
         form.patchValue({
           name_en: DamHeadWorks.name_en || '',
           name_pb: DamHeadWorks.name_pb || '',
@@ -260,7 +259,6 @@ private loadEditDropdowns(damHeadWorks: any): void {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -277,7 +275,6 @@ private loadEditDropdowns(damHeadWorks: any): void {
             label: state.name_en,
             value: String(state.lgdstatecode_enc)
           }));
-          console.log(parentOptions);
           const parentField = this.DamHeadWorksSchema.fields?.find(
             f => f.name === 'lgdstatecode'
           );
@@ -309,7 +306,6 @@ private loadEditDropdowns(damHeadWorks: any): void {
             label: district.name_en,
             value: String(district.lgddistcode_enc)
           }));
-          console.log(parentOptions);
           const parentField = this.DamHeadWorksSchema.fields?.find(
             f => f.name === 'lgddistcode'
           );
@@ -341,7 +337,6 @@ private loadEditDropdowns(damHeadWorks: any): void {
             label: office.name_en,
             value: String(office.public_id)
           }));
-          console.log(parentOptions);
           const parentField = this.DamHeadWorksSchema.fields?.find(
             f => f.name === 'officecode'
           );
@@ -498,7 +493,6 @@ private loadEditDropdowns(damHeadWorks: any): void {
   }
 
   handleAction(event: any): void {
-    console.log('event', event);
     if (event.action === 'edit' || event.actionName === 'edit') {
         this.openEditModal(event.row);
     }

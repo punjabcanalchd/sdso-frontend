@@ -198,7 +198,6 @@ export class OfficesComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });

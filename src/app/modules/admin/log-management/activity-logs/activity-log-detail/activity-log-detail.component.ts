@@ -40,13 +40,8 @@ export class ActivityLogDetailsComponent implements OnInit {
 
       next: (response) => {
 
-        console.log('Response:', response);
-
         this.activityLog = response.data;
         this.loading = false;
-
-        console.log('Loading:', this.loading);
-        console.log('Activity Log:', this.activityLog);
 
         this.cdr.detectChanges();
       },

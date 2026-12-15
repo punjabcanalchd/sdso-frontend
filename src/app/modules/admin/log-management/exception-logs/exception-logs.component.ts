@@ -74,7 +74,6 @@ export class ExceptionLogsComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -145,7 +144,6 @@ export class ExceptionLogsComponent implements OnInit {
   }
 
   handleAction(event: any): void {
-    console.log('event', event);
     if (event.action === 'show' || event.actionName === 'show') {
         this.router.navigate(['/admin/exception-log', event.row.id]);
     }

@@ -39,7 +39,7 @@ export class ContactComponent implements AfterViewInit, OnDestroy {
         if (this.mapConfig.apiKey && this.mapConfig.apiKey !== "YOUR_BHARAT_MAPS_API_KEY_HERE") {
         esriConfig.apiKey = this.mapConfig.apiKey;
       }
-      console.log(" ArcGIS/BharatMap is drawing the map right now!");
+    
       const map = new Map({
         basemap: "osm"
           });

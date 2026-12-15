@@ -99,7 +99,6 @@ export class SubDivisionsComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -116,7 +115,6 @@ export class SubDivisionsComponent implements OnInit {
             label: division.name_en,
             value: String(division.public_id)
           }));
-          console.log(parentOptions);
           const parentField = this.SubDivisionSchema.fields?.find(
             f => f.name === 'division_id'
           );
@@ -227,7 +225,6 @@ export class SubDivisionsComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('subdivision', subdivision);
         form.patchValue({
           name_en: subdivision.name_en || '',
           name_pb: subdivision.name_pb || '',

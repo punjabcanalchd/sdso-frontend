@@ -237,7 +237,6 @@ export class EmailTemplatesListComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('EmailTemplate', EmailTemplate);
         form.patchValue({
           name_en: EmailTemplate.name_en || '',
           name_pb: EmailTemplate.name_pb || '',

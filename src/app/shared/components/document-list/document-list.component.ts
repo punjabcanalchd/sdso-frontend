@@ -150,8 +150,6 @@ export class DocumentListComponent implements OnChanges {
 
  goToPage(page: number): void {
 
-    console.log('Page clicked:', page);
-
     if (page < 1 || page > this.lastPage) {
         return;
     }

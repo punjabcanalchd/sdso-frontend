@@ -100,7 +100,6 @@ export class Districts implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -130,7 +129,6 @@ export class Districts implements OnInit {
             label: state.name_en,
             value: String(state.lgdstatecode)
           }));
-          console.log(parentOptions);
           const parentField = this.districtSchema.fields?.find(
             f => f.name === 'lgdstatecode'
           );

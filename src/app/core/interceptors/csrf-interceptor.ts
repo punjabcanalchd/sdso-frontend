@@ -5,7 +5,6 @@ import { Injectable } from '@angular/core';
 export class CsrfInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler) {
-    console.log('CSRF Interceptor triggered');
     const csrf = this.getCookie('csrf_token');
 
     const cloned = req.clone({

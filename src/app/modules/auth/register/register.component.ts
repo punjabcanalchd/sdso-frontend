@@ -287,7 +287,6 @@ export class RegisterComponent {
   }
 
   set isOtpSent(value: boolean) {
-    console.log('isOtpSent changed to:', value);
     this._isOtpSent = value;
   }
 
@@ -402,7 +401,6 @@ onIdProofChange(value: string) {
 const control =
   this.dynamicForm.form.get('idProofNumber');
 
-  console.log("ID Proof=",value);
   if (!control) return;
 
   control.clearValidators();
@@ -436,7 +434,6 @@ const control =
 }
 
 onRegisterSubmit(formValue: any) {
-  // console.log('FULL REGISTER DATA:', formValue);
   const payload = new FormData();  
   {   
      const encrpytPwd =  this.encryptService.encrypt(formValue.password)
@@ -502,14 +499,12 @@ openMobilePopup() {
 
 onVerified(data: any) {
   this.showMobilePopup = false;
-  console.log(data);
 }
 
 
 // Add these properties and methods to your RegisterComponent class
 
 onMobileVerified(event: { mobileNumber: string, otp: string }) {
-  console.log('Mobile  Number verified:', this.mobileNumber );
   this.mobileNumber = event.mobileNumber;
   this.isOtpVerified = true;
   this.showMobileVerification = false;
@@ -532,7 +527,6 @@ onMobileVerified(event: { mobileNumber: string, otp: string }) {
 }
 
 onMobileVerificationCancelled() {
-  // console.log('Verification cancelled');
   this.showMobileVerification = false;
   this.cdr.detectChanges();
 }

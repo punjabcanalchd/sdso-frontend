@@ -39,7 +39,6 @@ export class SearchComponent implements OnInit {
   }
 
   performSearch(query: string) {
-    console.log("Time to call your backend API and search for:", query);
     // TODO: API 
   }
 }

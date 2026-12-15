@@ -171,9 +171,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
   //     this.form.patchValue(data);
   //   }
 
-  //   if (changes['isEditMode']) {
-  //    console.log('Dynamic Form Edit Mode:', this.isEditMode);
-  //   }
   // }
   //   ngOnChanges(changes: SimpleChanges): void {
 
@@ -309,11 +306,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
         continue;
       }
       const control = this.form.get(field.name);
-
-       console.log('Invalid Field:', field.name);
-    console.log('Field Configuration:', field);
-    // console.log('Control Errors:', control.errors);
-    console.log('Is Edit Mode:', this.isEditMode);
 
       if (control && control.invalid) {
         control.markAsTouched();
@@ -689,9 +681,6 @@ export class DynamicFormComponent implements OnInit, OnChanges {
       if (!control || !control.invalid) {
         continue;
       }
-
-      console.log('Invalid Field:', field.name);
-      console.log('Errors:', control.errors);
 
       // File errors are already displayed by FileUploadComponent.
       if (field.type === 'file') {

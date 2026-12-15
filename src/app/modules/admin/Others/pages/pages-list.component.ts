@@ -148,8 +148,6 @@ export class PagesComponent implements OnInit {
     this.isLoading = true;
     this.pageService.getPages(params).subscribe({
       next: (res) => {
-        console.log("Total data", res.data);
-        console.log('API PAGINATION:', res.pagination);
 
         // this.data = (res.data || []).map((page: any, index: number) => {
         this.data = res.data.map((page: any, index: number) => {
@@ -201,7 +199,6 @@ export class PagesComponent implements OnInit {
       },
 
       error: (err) => {
-        console.log(err);
         this.isLoading = false;
         this.toast.show('error', err.message);
       }
@@ -229,7 +226,6 @@ export class PagesComponent implements OnInit {
 
   onPageSizeChange(size: number): void {
     this.pageSize = size;
-    console.log('Page size', size);
     this.currentPage = 1;
     this.loadPages(1);
   }
@@ -277,9 +273,6 @@ export class PagesComponent implements OnInit {
 
           const pageData = res.data;
 
-          console.log('Page ID:', id);
-          console.log('API page_banner:', pageData.page_banner);
-
           const patchValue = {
 
             name_en: pageData.name_en ?? '',
@@ -304,11 +297,6 @@ export class PagesComponent implements OnInit {
             page_banner: pageData.page_banner ?? ''
           };
 
-          console.log(
-            'patchValue page_banner:',
-            patchValue.page_banner
-          );
-
           // Open modal FIRST
           this.pageModal.open();
 
@@ -322,13 +310,8 @@ export class PagesComponent implements OnInit {
               return;
             }
 
-            console.log(
-              'Before patch page_banner:',
-              form.get('page_banner')?.value
-            );
             // Patch API data
             form.patchValue(patchValue);
-            console.log('After patch page_banner:', form.get('page_banner')?.value);
             const parentControl = form.get('page_banner');
             const dynamicControl = this.pageModal.dynamicForm.getControl('page_banner');
 
@@ -383,8 +366,6 @@ export class PagesComponent implements OnInit {
 
         next: (res: any) => {
 
-          console.log('Status updated successfully:', res);
-
           this.toast.show(
             'success',
             res.message || 'Page status updated successfully',
@@ -411,12 +392,6 @@ export class PagesComponent implements OnInit {
   }
 
   onSubmit(formData: any): void {
-
-
-    console.log('Complete submitted form:', formData);
-  console.log('Banner value:', formData.page_banner);
-  console.log('Banner type:', typeof formData.page_banner);
-  console.log('Is File:', formData.page_banner instanceof File);
 
     const payload = new FormData();
 
@@ -498,9 +473,6 @@ export class PagesComponent implements OnInit {
 
     const banner = formData.page_banner;
 
-    console.log('Page banner on submit:', banner);
-    console.log('Is File:', banner instanceof File);
-
     if (banner instanceof File) {
       payload.append('page_banner', banner, banner.name);
     } else {
@@ -558,14 +530,6 @@ export class PagesComponent implements OnInit {
         formData.external_url
       );
     }
-
-    // ==============================
-    // Debug
-    // ==============================
-
-    payload.forEach((value, key) => {
-      console.log(key, value);
-    });
 
     // ==============================
     // UPDATE

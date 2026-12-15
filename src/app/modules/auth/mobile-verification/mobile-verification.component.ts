@@ -179,7 +179,6 @@ sendOtp(formValue: any) {
 
   this.auth.sendOtp(mobile).subscribe({
     // next: (res: any) => {
-    //   // console.log('OTP sent response:', res);
     //   if (
     //     res?.success === true ||
     //     res?.status === 200 
@@ -339,7 +338,6 @@ if (smsSuccess || sandesSuccess) {
   verifyOtp(formValue: any) {
    
     // let mobileNumber = formValue.mobileNumber;
-    // console.log("Mobile NUmber==", mobileNumber)
     const otp = formValue.otp;
 
     if (!otp || otp.length !== 6) {
@@ -398,7 +396,7 @@ if (smsSuccess || sandesSuccess) {
 
     this.auth.sendOtp(this.mobileNumber).subscribe({
       next: (res: any) => {
-        // console.log('Resend OTP Response:', res);
+
 
         if (res && (res.success === true || res.status === 200)) {
           this.isOtpExpired = false;

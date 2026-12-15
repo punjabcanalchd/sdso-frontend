@@ -41,8 +41,6 @@ export const authInterceptor: HttpInterceptorFn = (
       // Handle real expired sessions
       if (error.status === 401) {
 
-        console.log('Unauthorized');
-
       }
 
       return throwError(() => error);

@@ -115,7 +115,6 @@ export class FooterComponent implements OnInit, AfterViewInit, OnDestroy {
       next: (res) => {
         this.isLoading = false;
         const data = res?.data?.footer || res?.data;
-        console.log('Dynamic footer data loaded:', data);
         if (data) {
           this.columns = data.columns || [];
           this.topLinks = data.top_links || [];

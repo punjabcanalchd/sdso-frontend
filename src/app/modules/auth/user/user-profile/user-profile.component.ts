@@ -402,9 +402,6 @@ export class UserProfileComponent {
       this.passwordModal.open();
 
     } else if (event.action === 'saveProfile') {
-      console.log('Updated');
-
-
 
       const payload = new FormData();
       // payload.append('_method', 'PUT');
@@ -499,9 +496,3 @@ export function maskedIdProofValidator(): ValidatorFn {
   };
 }
 
-
-// const encrypted = this.cryptoService.encrypt('123456');
-// console.log(encrypted);
-
-// const decrypted = this.cryptoService.decrypt(encrypted);
-// console.log(decrypted);

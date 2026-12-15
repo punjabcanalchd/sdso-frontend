@@ -155,7 +155,6 @@ export class AccessibilityBarComponent implements OnDestroy {
       queryParams: { q: query.trim() },
     });
 
-    console.log('Search:', query);
   }
 
   // ==========================================

@@ -100,7 +100,6 @@ export class CirclesComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -130,7 +129,6 @@ export class CirclesComponent implements OnInit {
             label: state.name_en,
             value: String(state.lgdstatecode)
           }));
-          console.log(parentOptions);
           const parentField = this.CircleSchema.fields?.find(
             f => f.name === 'lgdstatecode'
           );

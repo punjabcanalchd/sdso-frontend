@@ -53,11 +53,6 @@ export class TimePickerComponent
     this.controlSubscription =
       this.control.valueChanges.subscribe(value => {
 
-        console.log(
-          'Time value changed:',
-          value
-        );
-
       });
   }
 
@@ -71,11 +66,6 @@ export class TimePickerComponent
       event.target as HTMLInputElement;
 
     const value = input.value;
-
-    console.log(
-      'Selected time:',
-      value
-    );
 
     this.control.setValue(value);
 

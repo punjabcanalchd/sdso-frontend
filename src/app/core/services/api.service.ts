@@ -18,7 +18,6 @@ export class ApiService {
   
 
   private get baseUrl(): string {
-    // console.log('API Base URL:', this.config.apiBaseUrl);
     return this.config.apiBaseUrl; // use runtime-loaded value
   }
  ;

@@ -99,7 +99,6 @@ export class DivisionsComponent implements OnInit {
       },
 
       error: err => {
-        console.log(err);
       }
 
     });
@@ -116,7 +115,7 @@ export class DivisionsComponent implements OnInit {
             label: circle.name_en,
             value: String(circle.public_id)
           }));
-          console.log(parentOptions);
+        
           const parentField = this.DivisionSchema.fields?.find(
             f => f.name === 'circle_id'
           );
@@ -226,7 +225,7 @@ export class DivisionsComponent implements OnInit {
         if (!form) {
           return;
         }
-        console.log('division',division);
+        
         form.patchValue({
           name_en: division.name_en || '',
           name_pb: division.name_pb || '',

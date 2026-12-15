@@ -96,7 +96,6 @@ export class BannerSlider implements OnInit, OnDestroy {
 //   this.api.get<any>(`/front/home/${currentLanguage}`).subscribe({
 //     next: (res: any) => {
 
-//       console.log('Complete Slider Response:', res);
 //       // Extract images from results array
 //       const images = res.data?.results || [];
 //       // Get selected language
@@ -131,7 +130,6 @@ export class BannerSlider implements OnInit, OnDestroy {
 //         this.startAutoPlay();
 //       }
 
-//       console.log('Mapped Slider Images:', this.slides);
 
 //       this.cdr.detectChanges();
 
@@ -165,7 +163,6 @@ loadHomeSliders(lang?: string): void {
 
       this.currentIndex = 0;
 
-      // console.log('Mapped Slider Images:', this.slides);
 
       this.cdr.detectChanges();
 
@@ -182,8 +179,6 @@ loadHomeSliders(lang?: string): void {
     },
 
     error: (err: any) => {
-
-      console.error('Home API Error:', err);
 
       this.rawImages = [];
       this.slides = [];

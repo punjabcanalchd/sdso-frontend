@@ -39,7 +39,6 @@ export class RangeComponent implements AfterViewInit {
   }
   ngOnInit() {
     this.currentTheme = document.body.getAttribute('data-theme') || '';
-    console.log("Current Theme:", this.currentTheme);
   }
 
   private valueToPercent(value: number): number {

@@ -229,8 +229,6 @@ export class SlidersListComponent implements OnInit {
         .getSliderByPublicId(this.sliderId!)
         .subscribe({
           next: (res: any) => {
-            console.log('Slider response:', res);
-
             if (!res.data) {
               console.error('Slider data not found');
               return;
@@ -243,18 +241,12 @@ export class SlidersListComponent implements OnInit {
               status: !!sliderData.status
             };
 
-            console.log('Slider patch value:', patchValue);
 
             this.sliderModal.open();
 
             setTimeout(() => {
               const dynamicForm =
-                this.sliderModal?.dynamicForm;
-
-              console.log(
-                'Dynamic form:',
-                dynamicForm
-              );
+              this.sliderModal?.dynamicForm;
 
               if (!dynamicForm) {
                 console.error(
@@ -273,17 +265,7 @@ export class SlidersListComponent implements OnInit {
                 return;
               }
 
-              console.log(
-                'Before patch:',
-                form.value
-              );
-
               form.patchValue(patchValue);
-
-              console.log(
-                'After patch:',
-                form.value
-              );
 
               this.cdr.detectChanges();
             }, 300);
@@ -321,12 +303,8 @@ export class SlidersListComponent implements OnInit {
         : '0'
     );
 
-    payload.forEach((value, key) => {
-      console.log(key, value);
-    });
 
     if (this.isEditMode && this.sliderId) {
-      console.log("Slider===", this.sliderId);
 
       this.sliderService
         .updateSlider(this.sliderId, payload)
@@ -443,8 +421,6 @@ export class SlidersListComponent implements OnInit {
       .deleteSlider(sliderId)
       .subscribe({
         next: (res: any) => {
-          console.log('Slider deleted:', res);
-
           this.toast.show(
             'success',
             res.message ||
@@ -579,7 +555,6 @@ export class SlidersListComponent implements OnInit {
 
   searchPages(text: string): void {
     this.search = text;
-    console.log('Text===', text);
     this.currentPage = 1;
     this.loadSliders(1);
   }
