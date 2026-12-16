@@ -74,18 +74,6 @@
           </div>
         }
 
-        <!-- Loading State -->
-        @if (isLoading) {
-          <div class="text-center py-5" aria-live="polite">
-            <div class="spinner-border text-primary" role="status">
-              <span class="visually-hidden">Searching...</span>
-            </div>
-            <p class="text-secondary mt-3 mb-0">
-              {{ isPb ? 'ਖੋਜ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...' : 'Searching portal records...' }}
-            </p>
-          </div>
-        }
-
         <!-- Error State -->
         @if (!isLoading && errorMessage) {
           <div class="alert alert-danger border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3">

@@ -1,8 +1,50 @@
 .accessibility_bk {
   background-color: var(--color-light-blue);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  transition: background-color 0.2s ease;
 }
 
 .search-dropdown-menu {
   min-width: 260px;
   z-index: 1050;
+}
+
+.theme-palette-trigger {
+  &:hover,
+  &:focus,
+  &:focus-within {
+    background-color: transparent !important;
+    color: var(--color-primary, #155ec9) !important;
+  }
+}
+
+.theme-caret {
+  font-size: 0.65rem;
+}
+
+.theme-palette-menu {
+  min-width: 52px;
+  z-index: 1055;
+}
+
+.theme-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  padding: 0;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  &.active {
+    border-color: #212529;
+    box-shadow: 0 0 0 2px #ffffff inset;
+  }
 }

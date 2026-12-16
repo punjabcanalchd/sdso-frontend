@@ -41,8 +41,7 @@ export class TickerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.settingsSub = this.siteSettingsService.settings$.subscribe((settings) => {
       if (settings) {
-        this.lnBgColor = settings.ln_bg_color || null;
-        this.lnTxtColor = settings.ln_txt_color || null;
+        this.applyTickerColors(settings);
         this.cdr.markForCheck();
       }
     });
@@ -50,6 +49,11 @@ export class TickerComponent implements OnInit, OnDestroy {
     this.langSub = this.languageService.currentLang$.subscribe(() => {
       this.loadTickerItems();
     });
+  }
+
+  private applyTickerColors(settings: any): void {
+    this.lnBgColor = settings.site_theme_color || settings.ln_bg_color || null;
+    this.lnTxtColor = settings.site_theme_text_color || settings.ln_txt_color || null;
   }
 
   ngOnDestroy(): void {
@@ -67,8 +71,7 @@ export class TickerComponent implements OnInit, OnDestroy {
         this.isLoading = false;
         const settings = res?.data?.settings;
         if (settings) {
-          this.lnBgColor = settings.ln_bg_color || this.lnBgColor;
-          this.lnTxtColor = settings.ln_txt_color || this.lnTxtColor;
+          this.applyTickerColors(settings);
         }
         const tickerData = res?.data?.ticker || (Array.isArray(res?.data) ? res.data : []);
         if (Array.isArray(tickerData) && tickerData.length > 0) {

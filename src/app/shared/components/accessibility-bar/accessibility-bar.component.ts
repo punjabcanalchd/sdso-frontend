@@ -1,10 +1,18 @@
-import { Component, HostListener,ChangeDetectorRef,  OnDestroy, inject } from '@angular/core';
+import { Component, HostListener, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { LanguageService } from '../../../core/services/language.service';
 import { SiteSettingsService } from '../../../core/services/site-settings.service';
 import { SharedModule } from './../../shared-module';
+
+export interface ThemePaletteOption {
+  name: string;
+  namePb: string;
+  color: string;
+  textColor: string;
+}
 
 @Component({
   selector: 'app-accessibility-bar',
@@ -13,7 +21,7 @@ import { SharedModule } from './../../shared-module';
   templateUrl: './accessibility-bar.component.html',
   styleUrl: './accessibility-bar.component.scss',
 })
-export class AccessibilityBarComponent implements OnDestroy {
+export class AccessibilityBarComponent implements OnInit, OnDestroy {
 
   private router = inject(Router);
   
@@ -28,12 +36,23 @@ export class AccessibilityBarComponent implements OnDestroy {
   currentFontSize = 100;
   fontDropdownOpen = false;
   searchOpen = false;
+  themeDropdownOpen = false;
 
   searchQuery = '';
   currentLangLabel = 'English';
   currentDateTime = new Date();
+  activeThemeColor = '#155ec9';
   private intervalId: any;
+  private settingsSub?: Subscription;
   private cdr = inject(ChangeDetectorRef);
+
+  readonly themePalettes: ThemePaletteOption[] = [
+    { name: 'Blue', namePb: 'ਨੀਲਾ', color: '#155ec9', textColor: '#ffffff' },
+    { name: 'Orange', namePb: 'ਸੰਤਰੀ', color: '#ea5822', textColor: '#ffffff' },
+    { name: 'Purple', namePb: 'ਜਾਮਨੀ', color: '#635bff', textColor: '#ffffff' },
+    { name: 'Royal Blue', namePb: 'ਗੂੜ੍ਹਾ ਨੀਲਾ', color: '#0b3be0', textColor: '#ffffff' },
+    { name: 'Green', namePb: 'ਹਰਾ', color: '#3b5723', textColor: '#ffffff' },
+  ];
 
   fontOptions = [
     { label: 'Decrease (A-)', value: 90 },
@@ -55,6 +74,13 @@ export class AccessibilityBarComponent implements OnDestroy {
       this.currentDateTime = new Date();
       this.cdr.markForCheck();
     }, 1000);
+
+    this.settingsSub = this.siteSettings.settings$.subscribe((settings) => {
+      if (settings?.site_theme_color) {
+        this.activeThemeColor = settings.site_theme_color.toLowerCase();
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   // ==========================================
@@ -128,6 +154,27 @@ export class AccessibilityBarComponent implements OnDestroy {
   toggleFontDropdown(): void {
     this.fontDropdownOpen = !this.fontDropdownOpen;
     this.searchOpen = false;
+    this.themeDropdownOpen = false;
+  }
+
+  // ==========================================
+  // Theme Color Palette
+  // ==========================================
+
+  toggleThemeDropdown(): void {
+    this.themeDropdownOpen = !this.themeDropdownOpen;
+    this.searchOpen = false;
+    this.fontDropdownOpen = false;
+  }
+
+  selectThemeColor(palette: ThemePaletteOption): void {
+    this.activeThemeColor = palette.color.toLowerCase();
+    this.themeDropdownOpen = false;
+    this.siteSettings.updateThemeColor(palette.color, palette.textColor);
+  }
+
+  isThemeActive(color: string): boolean {
+    return this.activeThemeColor.toLowerCase() === color.toLowerCase();
   }
 
   // ==========================================
@@ -137,6 +184,7 @@ export class AccessibilityBarComponent implements OnDestroy {
   toggleSearch(): void {
     this.searchOpen = !this.searchOpen;
     this.fontDropdownOpen = false;
+    this.themeDropdownOpen = false;
   }
 
   onSearch(event: Event): void {
@@ -186,9 +234,10 @@ export class AccessibilityBarComponent implements OnDestroy {
   onDocumentClick(event: MouseEvent): void {
     const target = event.target as HTMLElement;
 
-    if (!target.closest('.position-relative')) {
+    if (!target.closest('.position-relative') && !target.closest('.mobile-theme-trigger')) {
       this.fontDropdownOpen = false;
       this.searchOpen = false;
+      this.themeDropdownOpen = false;
     }
   }
 
@@ -200,6 +249,7 @@ export class AccessibilityBarComponent implements OnDestroy {
     if (this.intervalId) {
       clearInterval(this.intervalId);
     }
+    this.settingsSub?.unsubscribe();
   }
 
   // Language

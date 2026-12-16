@@ -117,6 +117,43 @@
 
         <div class="vr"></div>
 
+        <!-- Theme Color Palette -->
+        <div class="position-relative">
+          <button
+            type="button"
+            class="btn btn-link text-secondary text-decoration-none p-1 d-flex align-items-center gap-1 text-nowrap theme-palette-trigger"
+            (click)="toggleThemeDropdown()"
+            [attr.aria-expanded]="themeDropdownOpen"
+            aria-label="Theme Color Palette"
+            title="Theme Color">
+            <i class="bi bi-palette-fill"></i>
+            <i class="bi bi-caret-down-fill theme-caret"></i>
+          </button>
+
+          @if (themeDropdownOpen) {
+          <div class="position-absolute end-0 mt-2 bg-white border rounded shadow p-2 theme-palette-menu">
+            <div class="d-flex flex-column align-items-center gap-2">
+              @for (palette of themePalettes; track palette.color) {
+              <button
+                type="button"
+                class="theme-swatch-btn"
+                [class.active]="isThemeActive(palette.color)"
+                [style.backgroundColor]="palette.color"
+                [attr.aria-label]="(currentLanguage === 'pb' ? palette.namePb : palette.name) + ' theme'"
+                [title]="currentLanguage === 'pb' ? palette.namePb : palette.name"
+                (click)="selectThemeColor(palette)">
+                @if (isThemeActive(palette.color)) {
+                <i class="bi bi-check2 text-white"></i>
+                }
+              </button>
+              }
+            </div>
+          </div>
+          }
+        </div>
+
+        <div class="vr"></div>
+
         <!-- Sitemap -->
         <a
           href="/sitemap"
@@ -181,6 +218,15 @@
           </button>
         </div>
 
+        <button
+          type="button"
+          class="btn btn-link text-secondary p-1 mobile-theme-trigger"
+          aria-label="Theme Color Palette"
+          [attr.aria-expanded]="themeDropdownOpen"
+          (click)="toggleThemeDropdown()">
+          <i class="bi bi-palette-fill"></i>
+        </button>
+
         <a
           href="/sitemap"
           class="btn btn-link text-secondary p-1"
@@ -197,6 +243,26 @@
         {{ (headline$ | async) || ('Header.HeadLine' | translate) }}
       </h2>
     </div>
+
+    <!-- Theme palette if toggled on mobile -->
+    @if (themeDropdownOpen) {
+    <div class="p-2 bg-white border-top d-flex justify-content-center align-items-center gap-2">
+      @for (palette of themePalettes; track palette.color) {
+      <button
+        type="button"
+        class="theme-swatch-btn"
+        [class.active]="isThemeActive(palette.color)"
+        [style.backgroundColor]="palette.color"
+        [attr.aria-label]="(currentLanguage === 'pb' ? palette.namePb : palette.name) + ' theme'"
+        [title]="currentLanguage === 'pb' ? palette.namePb : palette.name"
+        (click)="selectThemeColor(palette)">
+        @if (isThemeActive(palette.color)) {
+        <i class="bi bi-check2 text-white"></i>
+        }
+      </button>
+      }
+    </div>
+    }
 
     <!-- Search input if toggled -->
     @if (isSearchOpen) {

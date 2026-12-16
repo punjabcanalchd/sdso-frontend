@@ -27,6 +27,8 @@ export interface SiteSettings {
   default_banner?: string | null;
   ln_bg_color?: string | null;
   ln_txt_color?: string | null;
+  site_theme_color?: string | null;
+  site_theme_text_color?: string | null;
   file_size_status?: boolean;
   officials_enabled?: boolean;
   chief_minister?: SiteMinisterInfo;
@@ -65,7 +67,7 @@ export class SiteSettingsService {
         if (res?.success && res.data?.settings) {
           const settings = res.data.settings;
           this.settingsSubject.next(settings);
-          this.applyThemeColors(settings.ln_bg_color, settings.ln_txt_color);
+          this.applyThemeColors(settings.site_theme_color, settings.site_theme_text_color);
           this.updateFavicon(settings.site_icon);
           if (settings.website_name) {
             this.updateTitle(settings.website_name);
@@ -112,6 +114,48 @@ export class SiteSettingsService {
     return this.settingsSubject.value;
   }
 
+  updateThemeColor(themeColor: string, textColor: string = '#ffffff'): void {
+    const previous = this.settingsSubject.value;
+    const prevColor = previous?.site_theme_color ?? null;
+    const prevText = previous?.site_theme_text_color ?? null;
+
+    this.applyThemeColors(themeColor, textColor);
+    if (previous) {
+      this.settingsSubject.next({
+        ...previous,
+        site_theme_color: themeColor,
+        site_theme_text_color: textColor,
+      });
+    }
+
+    this.api.post<any>('/front/theme', {
+      theme_color: themeColor,
+      theme_text_color: textColor,
+    }).subscribe({
+      next: (res) => {
+        const savedColor = res?.data?.site_theme_color || themeColor;
+        const savedText = res?.data?.site_theme_text_color || textColor;
+        this.applyThemeColors(savedColor, savedText);
+
+        const latest = this.settingsSubject.value;
+        if (latest) {
+          this.settingsSubject.next({
+            ...latest,
+            site_theme_color: savedColor,
+            site_theme_text_color: savedText,
+          });
+        }
+      },
+      error: (err) => {
+        console.error('Failed to update theme color:', err);
+        this.applyThemeColors(prevColor, prevText);
+        if (previous) {
+          this.settingsSubject.next(previous);
+        }
+      }
+    });
+  }
+
   private applyThemeColors(bgColor?: string | null, textColor?: string | null): void {
     const rootStyle = document.documentElement.style;
     const bgRgb = this.parseHexColor(bgColor);
@@ -120,16 +164,19 @@ export class SiteSettingsService {
       const normalizedBg = this.rgbToHex(bgRgb.r, bgRgb.g, bgRgb.b);
       const darkBg = this.shadeRgb(bgRgb, -35);
       const lightBg = this.shadeRgb(bgRgb, 35);
+      const softTintBg = this.mixWithWhite(bgRgb, 0.78);
 
       rootStyle.setProperty('--color-primary', normalizedBg);
       rootStyle.setProperty('--color-primary-dark', darkBg);
       rootStyle.setProperty('--color-primary-light', lightBg);
+      rootStyle.setProperty('--color-light-blue', softTintBg);
       rootStyle.setProperty('--bs-primary', normalizedBg);
       rootStyle.setProperty('--bs-primary-rgb', `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}`);
     } else {
       rootStyle.removeProperty('--color-primary');
       rootStyle.removeProperty('--color-primary-dark');
       rootStyle.removeProperty('--color-primary-light');
+      rootStyle.removeProperty('--color-light-blue');
       rootStyle.removeProperty('--bs-primary');
       rootStyle.removeProperty('--bs-primary-rgb');
     }
@@ -168,6 +215,11 @@ export class SiteSettingsService {
   private shadeRgb(rgb: { r: number; g: number; b: number }, delta: number): string {
     const clamp = (v: number) => Math.max(0, Math.min(255, v));
     return this.rgbToHex(clamp(rgb.r + delta), clamp(rgb.g + delta), clamp(rgb.b + delta));
+  }
+
+  private mixWithWhite(rgb: { r: number; g: number; b: number }, whiteWeight: number): string {
+    const mix = (channel: number) => Math.round(channel * (1 - whiteWeight) + 255 * whiteWeight);
+    return this.rgbToHex(mix(rgb.r), mix(rgb.g), mix(rgb.b));
   }
 
   private rgbToHex(r: number, g: number, b: number): string {
