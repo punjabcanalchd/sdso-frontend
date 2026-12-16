@@ -65,6 +65,7 @@ export class SiteSettingsService {
         if (res?.success && res.data?.settings) {
           const settings = res.data.settings;
           this.settingsSubject.next(settings);
+          this.applyThemeColors(settings.ln_bg_color, settings.ln_txt_color);
           this.updateFavicon(settings.site_icon);
           if (settings.website_name) {
             this.updateTitle(settings.website_name);
@@ -109,5 +110,68 @@ export class SiteSettingsService {
 
   get currentSettings(): SiteSettings | null {
     return this.settingsSubject.value;
+  }
+
+  private applyThemeColors(bgColor?: string | null, textColor?: string | null): void {
+    const rootStyle = document.documentElement.style;
+    const bgRgb = this.parseHexColor(bgColor);
+
+    if (bgRgb) {
+      const normalizedBg = this.rgbToHex(bgRgb.r, bgRgb.g, bgRgb.b);
+      const darkBg = this.shadeRgb(bgRgb, -35);
+      const lightBg = this.shadeRgb(bgRgb, 35);
+
+      rootStyle.setProperty('--color-primary', normalizedBg);
+      rootStyle.setProperty('--color-primary-dark', darkBg);
+      rootStyle.setProperty('--color-primary-light', lightBg);
+      rootStyle.setProperty('--bs-primary', normalizedBg);
+      rootStyle.setProperty('--bs-primary-rgb', `${bgRgb.r}, ${bgRgb.g}, ${bgRgb.b}`);
+    } else {
+      rootStyle.removeProperty('--color-primary');
+      rootStyle.removeProperty('--color-primary-dark');
+      rootStyle.removeProperty('--color-primary-light');
+      rootStyle.removeProperty('--bs-primary');
+      rootStyle.removeProperty('--bs-primary-rgb');
+    }
+
+    const txtRgb = this.parseHexColor(textColor);
+    if (txtRgb) {
+      rootStyle.setProperty('--color-primary-text', this.rgbToHex(txtRgb.r, txtRgb.g, txtRgb.b));
+    } else {
+      rootStyle.removeProperty('--color-primary-text');
+    }
+  }
+
+  private parseHexColor(color?: string | null): { r: number; g: number; b: number } | null {
+    if (!color || typeof color !== 'string') {
+      return null;
+    }
+
+    const match = color.trim().match(/^#([a-fA-F0-9]{3}|[a-fA-F0-9]{6})$/);
+    if (!match) {
+      return null;
+    }
+
+    let hex = match[1];
+    if (hex.length === 3) {
+      hex = hex.split('').map(c => c + c).join('');
+    }
+
+    const intVal = parseInt(hex, 16);
+    return {
+      r: (intVal >> 16) & 255,
+      g: (intVal >> 8) & 255,
+      b: intVal & 255,
+    };
+  }
+
+  private shadeRgb(rgb: { r: number; g: number; b: number }, delta: number): string {
+    const clamp = (v: number) => Math.max(0, Math.min(255, v));
+    return this.rgbToHex(clamp(rgb.r + delta), clamp(rgb.g + delta), clamp(rgb.b + delta));
+  }
+
+  private rgbToHex(r: number, g: number, b: number): string {
+    const toHex = (n: number) => n.toString(16).padStart(2, '0');
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
   }
 }

@@ -1,0 +1,22 @@
+.search-result-card {
+  border-color: var(--color-border, #dee2e6) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--color-primary, #0056b3) !important;
+    box-shadow: 0 0.35rem 0.9rem rgba(0, 0, 0, 0.08) !important;
+  }
+}
+
+.search-result-link:hover {
+  color: var(--color-primary, #0056b3) !important;
+  text-decoration: underline !important;
+}
+
+.search-highlight {
+  background-color: #fff3cd;
+  color: inherit;
+  padding: 0 0.15rem;
+  border-radius: 2px;
+}

@@ -145,16 +145,18 @@ export class AccessibilityBarComponent implements OnDestroy {
   }
 
   executeSearch(query: string): void {
-    if (!query?.trim()) {
+    const trimmed = query?.trim();
+    if (!trimmed) {
       return;
     }
 
     this.searchOpen = false;
+    const lang = this.languageService.getCurrentLang();
+    const targetRoute = lang === 'pb' ? ['/pb', 'search'] : ['/search'];
 
-    this.router.navigate(['/search'], {
-      queryParams: { q: query.trim() },
+    this.router.navigate(targetRoute, {
+      queryParams: { q: trimmed },
     });
-
   }
 
   // ==========================================
@@ -216,8 +218,8 @@ onLanguageChange(lang: string): void {
   // Update selected language
   this.languageService.changeLanguage(lang);
 
-  // Get current URL
-  const currentUrl = this.router.url.split('?')[0].split('#')[0];
+  // Get current URL (preserve query parameters on language switch)
+  const [currentUrl, queryString] = this.router.url.split('#')[0].split('?');
 
   const segments = currentUrl.split('/').filter(Boolean);
 
@@ -234,7 +236,7 @@ onLanguageChange(lang: string): void {
     segments.unshift(lang);
   }
 
-  const newUrl = '/' + segments.join('/');
+  const newUrl = '/' + segments.join('/') + (queryString ? `?${queryString}` : '');
 
   // Navigate without browser reload
   this.router.navigateByUrl(newUrl);

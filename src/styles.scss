@@ -18,6 +18,7 @@
   --color-primary:        rgb(21, 94, 201);   
   --color-primary-dark:   #154360;
   --color-primary-light:  #2e86c1;
+  --color-primary-text:   #ffffff;
   --color-accent:         #f0a500;   
   --color-accent-dark:    #c87f00;
 
@@ -119,7 +120,7 @@ body {
 //below are used in login and register
 .btn-primary-govt
 {
-   color: var(--color-ticker-bg);
+   color: var(--color-primary-text);
    background-color: var(--color-primary);
    font-size: 0.875rem;
    font-weight: 500; 
@@ -178,14 +179,42 @@ input[type='number'] {
 }
 
 //theme color
-.bg-primary{ 
-    background-color: var(--color-primary) !important;
-};
-.bg-footer{
+.bg-primary {
+  background-color: var(--color-primary) !important;
+  color: var(--color-primary-text) !important;
+}
+.bg-primary.text-white,
+.bg-primary .text-white {
+  color: var(--color-primary-text) !important;
+}
+.text-primary {
+  color: var(--color-primary) !important;
+}
+.border-primary {
+  border-color: var(--color-primary) !important;
+}
+.bg-footer {
   background-color: var(--color-text);
 }
-.btn-outline-primary{
+.btn-primary {
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-color: var(--color-primary-text);
+  --bs-btn-hover-bg: var(--color-primary-dark);
+  --bs-btn-hover-border-color: var(--color-primary-dark);
+  --bs-btn-hover-color: var(--color-primary-text);
+  --bs-btn-active-bg: var(--color-primary-dark);
+  --bs-btn-active-border-color: var(--color-primary-dark);
+  --bs-btn-active-color: var(--color-primary-text);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-bg: var(--color-primary);
+  --bs-btn-hover-border-color: var(--color-primary);
+  --bs-btn-hover-color: var(--color-primary-text);
   border-color: var(--color-primary) !important;
+  color: var(--color-primary);
 }
 // hover
 .nav-item:hover > .nav-link, .nav-tabs .nav-links.active,
@@ -202,13 +231,13 @@ input[type='number'] {
 }
 .hover-primary:hover{
   background-color: var(--color-primary) !important;
-  color:var(--color-white) !important;
+  color: var(--color-primary-text) !important;
   // border-color: var(--bs-warning) !important;
 }
 
 .nav-tabs .nav-link.active {
   background-color: var(--color-primary) !important;
-  color: #fff !important;
+  color: var(--color-primary-text) !important;
 }
 
 //hover lift effect

@@ -1,46 +1,227 @@
- <!-- Massive On-Page Search Bar -->
-  <div class="row mb-5 py-5">
-    <div class="col-12 col-md-8 mx-auto">
-      <form class="d-flex shadow-sm" (ngSubmit)="onLocalSearch(localSearchInput.value)">
-        <input #localSearchInput 
-               class="form-control form-control-lg  rounded-start-2 rounded-end-0" 
-               type="search" 
-               placeholder="Search for documents, services, rules..." 
-               [value]="searchQuery" 
-               aria-label="Search">
-        <button class="btn btn-primary-govt btn-sm rounded-start-0 rounded-end-2 px-4" type="submit">
-          <i class="bi bi-search"></i> Search
-        </button>
-      </form>
+<!-- On-Page Search Bar -->
+<section class="search-hero bg-light border-bottom py-4 py-md-5">
+  <div class="container-lg">
+    <div class="row">
+      <div class="col-12 col-lg-8 mx-auto">
+        <form class="d-flex shadow-sm search-form" (ngSubmit)="onLocalSearch(searchInput)">
+          <div class="input-group input-group-lg">
+            <input
+              [(ngModel)]="searchInput"
+              name="searchInput"
+              class="form-control border-end-0"
+              type="search"
+              [placeholder]="isPb ? 'ਦਸਤਾਵੇਜ਼, ਨੋਟਿਸ, ਪੰਨੇ ਜਾਂ ਸੇਵਾਵਾਂ ਖੋਜੋ...' : 'Search for documents, notices, pages, rules...'"
+              [attr.aria-label]="isPb ? 'ਖੋਜ' : 'Search'">
+
+            @if (searchInput) {
+              <button
+                type="button"
+                class="btn btn-light border-top border-bottom text-secondary px-3"
+                (click)="clearSearch()"
+                [attr.aria-label]="isPb ? 'ਖੋਜ ਸਾਫ਼ ਕਰੋ' : 'Clear search'">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            }
+
+            <button class="btn btn-primary-govt px-4 d-flex align-items-center gap-2" type="submit">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span>{{ isPb ? 'ਖੋਜੋ' : 'Search' }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
-<app-content-page [title]="'Search Results'">
- 
+</section>
 
-  <!-- Results Section -->
+<app-content-page [title]="pageTitle" [breadcrumbs]="breadcrumbs">
   <div class="row">
     <div class="col-12">
-    
-      
+
       @if (searchQuery) {
-        <p class="text-secondary mb-4">
-          Showing results for: <strong class="text-dark">"{{ searchQuery }}"</strong>
-        </p>
-        
-        <!-- Results Container -->
-        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center">
-          <i class="bi bi-info-circle-fill text-info fs-4 me-3"></i>
-          <div>
-            <strong>!!</strong><br>
-            Connect backend to display the results.
-          </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <p class="text-secondary mb-0">
+            @if (isPb) {
+              <strong class="text-dark">"{{ searchQuery }}"</strong> ਲਈ ਖੋਜ ਨਤੀਜੇ
+              @if (!isLoading && !errorMessage) {
+                <span class="ms-1">({{ filteredResults.length }} {{ filteredResults.length === 1 ? 'ਨਤੀਜਾ' : 'ਨਤੀਜੇ' }})</span>
+              }
+            } @else {
+              Showing results for <strong class="text-dark">"{{ searchQuery }}"</strong>
+              @if (!isLoading && !errorMessage) {
+                <span class="ms-1">({{ filteredResults.length }} {{ filteredResults.length === 1 ? 'result' : 'results' }})</span>
+              }
+            }
+          </p>
         </div>
+
+        <!-- Category Filter Pills -->
+        @if (!isLoading && !errorMessage && counts.all > 0) {
+          <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" [attr.aria-label]="isPb ? 'ਨਤੀਜੇ ਫਿਲਟਰ' : 'Filter search results'">
+            @for (tab of filterOptions; track tab.key) {
+              <button
+                type="button"
+                class="btn btn-sm rounded-pill px-3"
+                [class.btn-primary]="activeType === tab.key"
+                [class.btn-outline-secondary]="activeType !== tab.key"
+                (click)="setFilter(tab.key)">
+                {{ tab.label }}
+                <span class="badge ms-1" [class.bg-white]="activeType === tab.key" [class.text-dark]="activeType === tab.key" [class.bg-secondary]="activeType !== tab.key">
+                  {{ tab.count }}
+                </span>
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Loading State -->
+        @if (isLoading) {
+          <div class="text-center py-5" aria-live="polite">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Searching...</span>
+            </div>
+            <p class="text-secondary mt-3 mb-0">
+              {{ isPb ? 'ਖੋਜ ਕੀਤੀ ਜਾ ਰਹੀ ਹੈ...' : 'Searching portal records...' }}
+            </p>
+          </div>
+        }
+
+        <!-- Error State -->
+        @if (!isLoading && errorMessage) {
+          <div class="alert alert-danger border-0 shadow-sm d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center">
+              <i class="bi bi-exclamation-octagon-fill fs-4 me-3" aria-hidden="true"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="retrySearch()">
+              {{ isPb ? 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ' : 'Retry' }}
+            </button>
+          </div>
+        }
+
+        <!-- Results List -->
+        @if (!isLoading && !errorMessage && filteredResults.length > 0) {
+          <div class="d-flex flex-column gap-3">
+            @for (item of filteredResults; track item.id) {
+              <article class="card border shadow-sm search-result-card">
+                <div class="card-body p-3 p-md-4">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-2 small">
+                    <span class="badge text-bg-light border text-primary fw-semibold d-inline-flex align-items-center gap-1">
+                      <i class="bi" [ngClass]="typeIcon(item.type)" aria-hidden="true"></i>
+                      {{ item.type_label }}
+                    </span>
+
+                    @if (item.category_name) {
+                      @if (item.category_url) {
+                        <a [routerLink]="item.category_url" class="badge text-bg-secondary text-decoration-none">
+                          {{ item.category_name }}
+                        </a>
+                      } @else {
+                        <span class="badge text-bg-secondary">{{ item.category_name }}</span>
+                      }
+                    }
+
+                    @if (item.date) {
+                      <span class="text-muted ms-auto d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                        {{ item.date }}
+                      </span>
+                    }
+                  </div>
+
+                  <h2 class="h5 fw-semibold mb-2">
+                    @if (item.external) {
+                      <a
+                        [href]="item.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-decoration-none text-dark search-result-link">
+                        @for (part of highlightParts(item.title); track $index) {
+                          @if (part.match) {
+                            <mark class="search-highlight">{{ part.text }}</mark>
+                          } @else {
+                            {{ part.text }}
+                          }
+                        }
+                        <i class="bi bi-box-arrow-up-right fs-6 ms-1 text-primary" aria-hidden="true"></i>
+                      </a>
+                    } @else {
+                      <a
+                        [routerLink]="item.url"
+                        class="text-decoration-none text-dark search-result-link">
+                        @for (part of highlightParts(item.title); track $index) {
+                          @if (part.match) {
+                            <mark class="search-highlight">{{ part.text }}</mark>
+                          } @else {
+                            {{ part.text }}
+                          }
+                        }
+                      </a>
+                    }
+                  </h2>
+
+                  @if (item.snippet) {
+                    <p class="text-secondary mb-3 small lh-base">
+                      @for (part of highlightParts(item.snippet); track $index) {
+                        @if (part.match) {
+                          <mark class="search-highlight">{{ part.text }}</mark>
+                        } @else {
+                          {{ part.text }}
+                        }
+                      }
+                    </p>
+                  }
+
+                  <div class="d-flex flex-wrap align-items-center gap-3 small">
+                    @if (item.external) {
+                      <a
+                        [href]="item.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="fw-medium text-primary text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>{{ isPb ? 'ਦਸਤਾਵੇਜ਼ / ਲਿੰਕ ਖੋਲ੍ਹੋ' : 'Open Document / Link' }}</span>
+                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                      </a>
+                    } @else {
+                      <a
+                        [routerLink]="item.url"
+                        class="fw-medium text-primary text-decoration-none d-inline-flex align-items-center gap-1">
+                        <span>{{ isPb ? 'ਪੰਨਾ ਵੇਖੋ' : 'View Details' }}</span>
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                      </a>
+                    }
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+
+        <!-- Empty Results State -->
+        @if (!isLoading && !errorMessage && filteredResults.length === 0) {
+          <div class="alert alert-light border shadow-sm d-flex align-items-start gap-3 py-4">
+            <i class="bi bi-search text-primary fs-4 mt-1" aria-hidden="true"></i>
+            <div>
+              <h2 class="h6 fw-bold text-dark mb-1">
+                {{ isPb ? 'ਕੋਈ ਨਤੀਜਾ ਨਹੀਂ ਮਿਲਿਆ' : 'No matching results found' }}
+              </h2>
+              <p class="text-secondary mb-0 small">
+                {{ isPb
+                  ? 'ਕਿਰਪਾ ਕਰਕੇ ਕੋਈ ਹੋਰ ਸ਼ਬਦ ਜਾਂ ਘੱਟ ਸ਼ਬਦਾਂ ਨਾਲ ਮੁੜ ਖੋਜ ਕਰੋ।'
+                  : 'Try checking your spelling or searching with shorter or more general keywords.' }}
+              </p>
+            </div>
+          </div>
+        }
       } @else {
         <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center">
-          <i class="bi bi-exclamation-triangle-fill text-warning fs-4 me-3"></i>
-          <div>Please enter a search term above to begin.</div>
+          <i class="bi bi-info-circle-fill text-warning fs-4 me-3" aria-hidden="true"></i>
+          <div>
+            {{ isPb ? 'ਖੋਜ ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਉੱਪਰ ਕੋਈ ਸ਼ਬਦ ਦਰਜ ਕਰੋ।' : 'Please enter a search term above to begin.' }}
+          </div>
         </div>
       }
+
     </div>
   </div>
 </app-content-page>
