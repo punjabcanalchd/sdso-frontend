@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { QueryComponent } from './modules/website/pages/query/query.component';
+
 
 
 

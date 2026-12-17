@@ -896,7 +896,13 @@ git push -u origin master
 ```bash
 npm install tinymce
 ```
+ArcGIS Maps 
 
+```bash
+npm install @arcgis/core@5.2.4
+npm list @arcgis/core
+npm audit
+```
 ---
 
 # Recommended Future Modules
