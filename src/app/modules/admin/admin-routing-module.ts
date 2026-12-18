@@ -85,6 +85,7 @@ const routes: Routes = [
       { path: 'offices', component: OfficesComponent, title: 'Offices – Admin' },
       { path: 'menu-management', component: MenuManagementComponent, title: 'Menu Management – Admin' },
       { path: 'dam-headworks', component: DamHeadworksComponent, title: 'Dam HeadWorks – Admin' },
+      { path: 'damheadworks', component: DamHeadworksComponent, title: 'Dam HeadWorks – Admin' },
       { path: 'damdailyreading', component: DamHeadworksReadingsComponent, title: 'Dam Daily Readings – Admin' },
       { path: 'exception-log', component: ExceptionLogsComponent, title: 'Exception Logs – Admin' },
       { path: 'exception-log/:id', component: ExceptionLogDetailComponent, title: 'Exception Log Details – Admin' },
