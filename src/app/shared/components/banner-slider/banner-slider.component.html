@@ -58,6 +58,7 @@
 
     <!-- Previous -->
     <button
+      *ngIf="slides.length > 1"
       class="carousel-control-prev"
       type="button"
       (click)="prevSlide()">
@@ -72,6 +73,7 @@
 
     <!-- Next -->
     <button
+      *ngIf="slides.length > 1"
       class="carousel-control-next"
       type="button"
       (click)="nextSlide()">

@@ -547,6 +547,27 @@ toggleAnimatedBanner(status: boolean): Observable<any> {
 }
 // END Slider API
 
+// ================================
+// Video / YouTube Section APIs (Edit & List only)
+// ================================
+private ytSectionUrl = '/admin/yt-section';
+
+getYtSections(data?: any): Observable<any> {
+  return this.api.get<any>(this.ytSectionUrl, data);
+}
+
+getYtSectionById(publicId: string): Observable<any> {
+  return this.api.get<any>(`${this.ytSectionUrl}/${publicId}`);
+}
+
+updateYtSection(publicId: string, data: FormData): Observable<any> {
+  return this.api.post<any>(`${this.ytSectionUrl}/${publicId}/update`, data);
+}
+
+updateYtSectionStatus(publicId: string, status: boolean): Observable<any> {
+  return this.api.post<any>(`${this.ytSectionUrl}/${publicId}/status`, { status });
+}
+
   // ================================
 // Slider Image APIs
 // ================================

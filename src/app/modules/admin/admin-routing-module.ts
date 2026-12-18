@@ -33,6 +33,7 @@ import { AdditionalRolesListComponent } from './common/additional-roles/addition
 import { PagesComponent } from './Others/pages/pages-list.component';
 import { SlidersListComponent } from './Others/slider/slider.component';
 import { SliderImageComponent } from './Others/slider-image/slider-image.component';
+import { VideoSectionComponent } from './Others/video-section/video-section.component';
 import { SettingsComponent } from './settings/settings.component';
 import { ClientQueriesListComponent } from './Others/client-queries-list/client-queries-list.component';
 
@@ -51,6 +52,10 @@ const routes: Routes = [
 
       { path: 'sliders', component: SlidersListComponent, title: 'Slider' },
       { path: 'slider', redirectTo: 'sliders', pathMatch: 'full' },
+
+      { path: 'yt-section', component: VideoSectionComponent, title: 'Video Section – Admin' },
+      { path: 'video-section', redirectTo: 'yt-section', pathMatch: 'full' },
+      { path: 'youtube-section', redirectTo: 'yt-section', pathMatch: 'full' },
 
       // =========================
       // Slider Images
