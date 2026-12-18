@@ -103,12 +103,14 @@ export class AccessibilityBarComponent implements OnInit, OnDestroy {
     event.preventDefault();
     event.stopPropagation();
 
-    const main = document.getElementById('main-content');
+    const target =
+      document.getElementById('about-section') ??
+      document.getElementById('main-content');
 
-    if (main) {
-      main.focus();
-      main.scrollIntoView({
-        behavior: 'smooth',
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({
+        behavior: 'auto',
         block: 'start',
       });
     }
