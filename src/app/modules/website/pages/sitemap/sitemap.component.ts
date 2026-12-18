@@ -1,5 +1,5 @@
 
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../../../core/services/api.service';
@@ -7,6 +7,14 @@ import { LanguageService } from '../../../../core/services/language.service';
 import { ContentPageComponent } from '../../../../shared/components/content-page/content-page.component';
 import { BreadcrumbItem } from '../../../../shared/components/breadcrumb/breadcrumb';
 
+
+interface SitemapMenuPayload {
+  menu_id: number;
+  name: string;
+  href: string;
+  target: string;
+  child?: SitemapCollection<SitemapMenuPayload> | null;
+}
 
 interface SitemapMenu {
   menu_id: number;
@@ -16,14 +24,31 @@ interface SitemapMenu {
   child: SitemapMenu[];
 }
 
+interface SitemapCategory {
+  template_id: number;
+  public_id?: string;
+  encrypted_id?: string;
+  name: string;
+  category_description?: {
+    message?: string;
+  };
+}
+
+type SitemapCollection<T> = T[] | Record<string, T>;
+
 interface SitemapResponse {
-  menus: SitemapMenu[];
-  filter_pages: Record<string, string>;
-  title: string;
-  login_text: string;
-  registration_text: string;
-  home_text: string;
-  category_data: any[];
+  menus?: SitemapCollection<SitemapMenuPayload> | null;
+  filter_pages?: SitemapCollection<string> | null;
+  title?: string;
+  login_text?: string;
+  registration_text?: string;
+  home_text?: string;
+  category_data?: SitemapCollection<SitemapCategory> | null;
+}
+
+interface SitemapApiResponse {
+  success: boolean;
+  data?: SitemapResponse;
 }
 
 @Component({
@@ -34,12 +59,14 @@ interface SitemapResponse {
     RouterLink,
     ContentPageComponent
   ],
-  templateUrl: './sitemap.component.html'
+  templateUrl: './sitemap.component.html',
+  styleUrl: './sitemap.component.scss'
 })
 export class SitemapComponent implements OnInit {
 
   private api = inject(ApiService);
   private languageService = inject(LanguageService);
+  private cdr = inject(ChangeDetectorRef);
   breadcrumbs: BreadcrumbItem[] = [
     { label: 'Home', route: '/' },
     { label: 'Sitemap' }
@@ -49,13 +76,18 @@ export class SitemapComponent implements OnInit {
 
   menus: SitemapMenu[] = [];
 
-  filterPages: Record<string, string> = {};
+  filterPages: SitemapCollection<string> = {};
 
-  categoryData: any[] = [];
+  categoryData: SitemapCategory[] = [];
 
   isLoading = true;
 
   errorMessage = '';
+
+  get pageTitle(): string {
+    const title = this.sitemapData?.title?.trim();
+    return title && !/^\d+$/.test(title) ? title : 'Explore Our Website';
+  }
 
   ngOnInit(): void {
     this.getSitemap();
@@ -66,26 +98,26 @@ export class SitemapComponent implements OnInit {
    */
   getSitemap(): void {
 
-    this.isLoading = false;
+    this.isLoading = true;
 
     const language = this.languageService.getCurrentLang() || 'en';
-    const isPb = language === 'pb';
 
-    this.api.get<any>(`/front/sitemap/${this.languageService.getCurrentLang()}`).subscribe({
-      next: (response: any) => {
+    this.api.get<SitemapApiResponse>(`/front/sitemap/${language}`).subscribe({
+      next: (response) => {
         if (response?.success && response.data) {
 
           this.sitemapData = response.data;
 
-          this.menus = response.data.menus ?? [];
+          this.menus = this.normalizeMenus(response.data.menus);
 
           this.filterPages = response.data.filter_pages ?? {};
 
-          this.categoryData = response.data.category_data ?? [];
+          this.categoryData = this.toValues(response.data.category_data);
 
         }
 
         this.isLoading = false;
+        this.cdr.markForCheck();
       },
 
       error: (error: any) => {
@@ -95,8 +127,30 @@ export class SitemapComponent implements OnInit {
         this.errorMessage = 'Unable to load sitemap. Please try again later.';
 
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  private normalizeMenus(menus?: SitemapCollection<SitemapMenuPayload> | null): SitemapMenu[] {
+    return this.toValues(menus).map(menu => ({
+      ...menu,
+      target: menu.target?.includes('_blank') ? '_blank' : menu.target,
+      child: this.normalizeMenus(menu.child)
+    }));
+  }
+
+  private toValues<T>(collection?: SitemapCollection<T> | null): T[] {
+    return Array.isArray(collection) ? collection : Object.values(collection ?? {});
+  }
+
+  getCategoryRoute(category: SitemapCategory): string[] {
+    const categoryId = category.encrypted_id || category.public_id || category.template_id;
+    return [
+      '/noticeboard',
+      this.languageService.getCurrentLang() || 'en',
+      String(categoryId)
+    ];
   }
 
   /**
