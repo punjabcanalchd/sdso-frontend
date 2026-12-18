@@ -157,8 +157,9 @@
 
         <!-- Sitemap -->
         <a
-          href="/sitemap"
-          class="btn btn-link text-secondary text-decoration-none p-1 d-flex align-items-center gap-1 text-nowrap">
+          [routerLink]="sitemapRoute"
+          class="btn btn-sm btn-outline-secondary rounded-pill text-decoration-none px-2 py-1 d-flex align-items-center gap-1 text-nowrap header-sitemap-link"
+          aria-label="Sitemap">
 
           <i class="bi bi-diagram-3"></i>
           <span>Sitemap</span>
@@ -229,8 +230,9 @@
         </button>
 
         <a
-          href="/sitemap"
-          class="btn btn-link text-secondary p-1"
+          [routerLink]="sitemapRoute"
+          class="btn btn-link text-secondary p-1 header-sitemap-link"
+          title="Sitemap"
           aria-label="Sitemap">
           <i class="bi bi-diagram-3"></i>
         </a>

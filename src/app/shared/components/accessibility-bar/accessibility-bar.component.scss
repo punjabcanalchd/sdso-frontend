@@ -4,6 +4,22 @@
   transition: background-color 0.2s ease;
 }
 
+.header-sitemap-link {
+  font-weight: 600;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    color: var(--color-primary, #155ec9) !important;
+    border-color: currentColor;
+    background-color: rgba(21, 94, 201, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-primary, #155ec9);
+    outline-offset: 2px;
+  }
+}
+
 .search-dropdown-menu {
   min-width: 260px;
   z-index: 1050;

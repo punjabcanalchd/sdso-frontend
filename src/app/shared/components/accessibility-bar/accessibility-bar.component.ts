@@ -1,6 +1,6 @@
 import { Component, HostListener, ChangeDetectorRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { LanguageService } from '../../../core/services/language.service';
@@ -17,7 +17,7 @@ export interface ThemePaletteOption {
 @Component({
   selector: 'app-accessibility-bar',
   standalone: true,
-  imports: [CommonModule, FormsModule,SharedModule],
+  imports: [CommonModule, FormsModule, RouterLink, SharedModule],
   templateUrl: './accessibility-bar.component.html',
   styleUrl: './accessibility-bar.component.scss',
 })
@@ -109,9 +109,9 @@ export class AccessibilityBarComponent implements OnInit, OnDestroy {
 
     if (target) {
       target.focus({ preventScroll: true });
-      target.scrollIntoView({
+      window.scrollTo({
+        top: target.getBoundingClientRect().top + window.scrollY,
         behavior: 'auto',
-        block: 'start',
       });
     }
   }
@@ -259,6 +259,11 @@ export class AccessibilityBarComponent implements OnInit, OnDestroy {
 
 get currentLanguage() {
   return this.languageService.getCurrentLang();
+}
+
+get sitemapRoute(): string[] {
+  const language = this.languageService.getCurrentLang();
+  return language === 'en' ? ['/sitemap'] : ['/', language, 'sitemap'];
 }
 
 onLanguageChange(lang: string): void {
