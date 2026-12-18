@@ -528,9 +528,27 @@ export class SlidersListComponent implements OnInit {
   }
 
   toggleAnimatedBanner(status: boolean, row: any): void {
+    const updateRowState = (val: boolean) => {
+      if (row) {
+        row.enable_animated_banner = val;
+      }
+      const target = this.data.find(
+        (item: any) =>
+          (row?.slider_id !== undefined && item.slider_id === row.slider_id) ||
+          (row?.id !== undefined && item.id === row.id)
+      );
+      if (target) {
+        target.enable_animated_banner = val;
+      }
+      this.cdr.detectChanges();
+    };
+
     this.sliderService.toggleAnimatedBanner(status).subscribe({
       next: (res: any) => {
-        row.enable_animated_banner = status;
+        const persisted = res?.data?.enable_animated_banner !== undefined
+          ? !!res.data.enable_animated_banner
+          : status;
+        updateRowState(persisted);
         this.toast.show(
           'success',
           res.message || 'Animated banner status updated successfully',
@@ -538,7 +556,7 @@ export class SlidersListComponent implements OnInit {
         );
       },
       error: (err: any) => {
-        row.enable_animated_banner = !status;
+        updateRowState(!status);
         console.error('Failed to update animated banner status:', err);
         this.toast.show(
           'error',

@@ -56,7 +56,8 @@ export class BannerSlider implements OnInit, OnDestroy {
 
 
   private autoPlayInterval: ReturnType<typeof setInterval> | null = null;
-  private readonly AUTO_PLAY_DELAY = 5000;
+  private autoPlayDelay = 5000;
+  isAnimatedBanner = false;
 
   constructor(
     private ngZone: NgZone,
@@ -154,9 +155,17 @@ loadHomeSliders(lang?: string): void {
 
     next: (res: any) => {
 
-      const images = res.data?.sliders?.results || [];
+      const slidersPayload = res.data?.sliders || {};
+      const images = slidersPayload.results || [];
       const activeLanguage = this.languageService.getCurrentLang() || currentLanguage;
+      const timing = Number(slidersPayload.slider_timing);
 
+      this.isAnimatedBanner = Boolean(slidersPayload.enable_animated_banner);
+      if (!isNaN(timing) && timing > 0) {
+        this.autoPlayDelay = timing;
+      }
+
+      this.stopAutoPlay();
       this.rawImages = images;
       this.pendingBannerImages = images.length;
       this.slides = this.mapSlides(images, activeLanguage);
@@ -244,7 +253,7 @@ getImageUrl(imageName: string): string {
 
         }
 
-      }, this.AUTO_PLAY_DELAY);
+      }, this.autoPlayDelay);
 
     });
   }

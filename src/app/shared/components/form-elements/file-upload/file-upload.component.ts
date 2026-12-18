@@ -617,7 +617,7 @@ export class FileUploadComponent implements OnInit, OnChanges, OnDestroy {
   // =========================================================
 
   private setExistingImagePreview(filename: string): void {
-    if (!filename) {
+    if (!filename || /\.(mp4|webm|ogg|mov|m4v|pdf|docx?)(\?.*)?$/i.test(filename)) {
       this.clearPreview();
       return;
     }

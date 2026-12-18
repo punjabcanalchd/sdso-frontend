@@ -1,0 +1,28 @@
+<div class="container-fluid p-3">
+  <app-document-list
+    title="Video Section"
+    [isAdmin]="true"
+    [data]="data"
+    [columns]="tableColumns"
+    [showCreateButton]="false"
+    [currentPage]="pagination.current_page"
+    [lastPage]="pagination.last_page"
+    [pageSize]="pagination.per_page"
+    [totalItems]="pagination.total"
+    (pageSizeChange)="onPageSizeChange($event)"
+    (pageChange)="loadVideos($event)"
+    (searchChange)="searchVideos($event)"
+    (sortChange)="sortVideos($event)"
+    (actionClick)="handleAction($event)">
+  </app-document-list>
+</div>
+
+<app-modal-form
+  title="Update Video Section"
+  [schema]="videoSchema"
+  [initialValue]="formInitialData"
+  [isEditMode]="true"
+  size="xl"
+  (submitForm)="onSubmit($event)"
+  (modalClosed)="onModalClosed()">
+</app-modal-form>
