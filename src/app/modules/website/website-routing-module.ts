@@ -25,6 +25,7 @@ import { OfficeOrdersComponent } from './pages/office-order/office-order.compone
 import { CircularsComponent } from './pages/circulars/circulars.component';
 import { FormsPerformaComponent } from './pages/forms-proforma/forms-proforma.component';
 import { UnderProgressComponent } from './pages/under-progress/under-progress.component';
+import { SitemapComponent } from './pages/sitemap/sitemap.component';
 import { SearchComponent } from './pages/search/search-component';
 import { FrontendPagesComponent } from './pages/frontend-pages/frontend-pages.component';
 import { NoticeboardDetailComponent } from './pages/noticeboard-detail/noticeboard-detail.component';
@@ -73,7 +74,7 @@ const websiteChildren: Routes = [
   { path: 'privacy-policy', component: UnderProgressComponent },
   { path: 'terms', component: UnderProgressComponent },
   { path: 'accessibility-statement', component: UnderProgressComponent },
-  { path: 'sitemap', component: UnderProgressComponent },
+  { path: 'sitemap', component: SitemapComponent },
   { path: 'search', component: SearchComponent },
 
   // Redirects

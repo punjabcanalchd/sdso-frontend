@@ -1,0 +1,232 @@
+<app-content-page [breadcrumbs]="breadcrumbs">
+
+  <div class="sitemap-page">
+
+    <!-- Page Heading -->
+    <div class="sitemap-header mb-4">
+      <h2 class="sitemap-title">
+        {{ sitemapData?.title || 'Sitemap' }}
+      </h2>
+
+      <p class="text-muted">
+        Browse the complete website structure and navigate to
+        the required section.
+      </p>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading) {
+      <div class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2 text-muted">Loading sitemap...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (errorMessage) {
+      <div class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+    }
+
+    @else {
+
+      <!-- Main Menu Structure -->
+      <div class="sitemap-section mb-5">
+
+        <h4 class="section-heading">
+          <i class="bi bi-diagram-3 me-2"></i>
+          Website Navigation
+        </h4>
+
+        <div class="row g-4">
+
+          @for (menu of menus; track menu.menu_id) {
+
+            <div class="col-lg-4 col-md-6">
+
+              <div class="sitemap-card h-100">
+
+                <!-- Parent Menu -->
+                <div class="sitemap-card-header">
+
+                  @if (menu.child?.length) {
+                    <span class="menu-heading">
+                      {{ menu.name }}
+                    </span>
+                  } @else {
+                    <a
+                      [href]="getMenuUrl(menu.href)"
+                      [attr.target]="menu.target || null"
+                      [attr.rel]="menu.target === '_blank' ? 'noopener noreferrer' : null"
+                      class="menu-heading">
+                      {{ menu.name }}
+                    </a>
+                  }
+
+                </div>
+
+                <!-- Child Menus -->
+                @if (menu.child?.length) {
+
+                  <div class="sitemap-card-body">
+
+                    <ng-container
+                      [ngTemplateOutlet]="menuTemplate"
+                      [ngTemplateOutletContext]="{
+                        $implicit: menu.child
+                      }">
+                    </ng-container>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      </div>
+
+      <!-- Additional Pages -->
+      @if (objectKeys(filterPages).length > 0) {
+
+        <div class="sitemap-section mb-5">
+
+          <h4 class="section-heading">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Additional Pages
+          </h4>
+
+          <div class="sitemap-card">
+
+            <div class="sitemap-card-body">
+
+              <div class="row">
+
+                @for (page of additionalPages; track page.slug) {
+
+                  <div class="col-lg-4 col-md-6 mb-3">
+
+                    <a
+                      [href]="page.slug"
+                      class="sitemap-link">
+
+                      <i class="bi bi-file-text me-2"></i>
+                      {{ page.title }}
+
+                    </a>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- Categories -->
+      @if (categoryData.length > 0) {
+
+        <div class="sitemap-section mb-4">
+
+          <h4 class="section-heading">
+            <i class="bi bi-grid me-2"></i>
+            Categories
+          </h4>
+
+          <div class="sitemap-card">
+
+            <div class="sitemap-card-body">
+
+              <div class="row">
+
+                @for (category of categoryData; track $index) {
+
+                  <div class="col-lg-4 col-md-6 mb-3">
+
+                    <span class="sitemap-link">
+                      <i class="bi bi-folder2 me-2"></i>
+                      {{ category.description?.title || category.name }}
+                    </span>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+      @if (!menus.length && !additionalPages.length && !categoryData.length) {
+
+        <div class="alert alert-info">
+          No sitemap information available.
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</app-content-page>
+
+
+<!-- Recursive Menu Template -->
+<ng-template #menuTemplate let-items>
+
+  <ul class="sitemap-list">
+
+    @for (item of items; track item.menu_id) {
+
+      <li class="sitemap-list-item">
+
+        <a
+          [href]="getMenuUrl(item.href)"
+          [attr.target]="item.target || null"
+          [attr.rel]="item.target === '_blank' ? 'noopener noreferrer' : null"
+          class="sitemap-link">
+
+          <i class="bi bi-arrow-right-short me-1"></i>
+          {{ item.name }}
+
+        </a>
+
+        <!-- Nested Children -->
+        @if (item.child?.length) {
+
+          <ng-container
+            [ngTemplateOutlet]="menuTemplate"
+            [ngTemplateOutletContext]="{
+              $implicit: item.child
+            }">
+          </ng-container>
+
+        }
+
+      </li>
+
+    }
+
+  </ul>
+
+</ng-template>
