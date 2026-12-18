@@ -111,7 +111,7 @@ export class AccessibilityBarComponent implements OnInit, OnDestroy {
       target.focus({ preventScroll: true });
       window.scrollTo({
         top: target.getBoundingClientRect().top + window.scrollY,
-        behavior: 'auto',
+        behavior: 'instant',
       });
     }
   }

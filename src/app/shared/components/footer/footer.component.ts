@@ -5,7 +5,7 @@ import {
 
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ApiService } from '../../../core/services/api.service';
 import { LanguageService } from '../../../core/services/language.service';
 
@@ -51,6 +51,7 @@ export class FooterComponent implements OnInit, AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private api = inject(ApiService);
   private languageService = inject(LanguageService);
+  private translate = inject(TranslateService);
 
   currentYear = new Date().getFullYear();
 
@@ -203,6 +204,16 @@ export class FooterComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get columnsWithLinks() {
     return this.columns?.filter(col => col.links?.length > 0) || [];
+  }
+
+  get privacyPolicyLink(): FooterLink | undefined {
+    const translatedLabel = this.translate.instant('FOOTER.PRIVACY_POLICY')
+      .trim()
+      .toLocaleLowerCase();
+    const links = this.columns.flatMap(column => column.links || []);
+
+    return links.find(link => link.label.trim().toLocaleLowerCase() === translatedLabel)
+      ?? links.find(link => /^(privacy policy|ਪਰਾਈਵੇਟ ਨੀਤੀ)$/i.test(link.label.trim()));
   }
 
   get dynamicColumnClass(): string {

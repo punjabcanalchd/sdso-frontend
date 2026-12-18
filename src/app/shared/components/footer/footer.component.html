@@ -136,22 +136,20 @@
         {{ copyright.organization || 'State Dam Safety Organization' }}.
         {{ 'FOOTER.ALL_RIGHTS_RESERVED' | translate }}
 
+        @if (privacyPolicyLink; as privacyLink) {
         |
-        <a routerLink="/privacy-policy" class="text-white text-decoration-none">
+
+        @if (privacyLink.external) {
+        <a [href]="privacyLink.url" target="_blank" rel="noopener noreferrer"
+          class="text-white text-decoration-none">
           {{ 'FOOTER.PRIVACY_POLICY' | translate }}
         </a>
-
-        |
-
-        <a routerLink="/terms" class="text-white text-decoration-none">
-          {{ 'FOOTER.TERMS_OF_USE' | translate }}
+        } @else {
+        <a [routerLink]="privacyLink.url" class="text-white text-decoration-none">
+          {{ 'FOOTER.PRIVACY_POLICY' | translate }}
         </a>
-
-        |
-
-        <a routerLink="/accessibility-statement" class="text-white text-decoration-none">
-          {{ 'FOOTER.ACCESSIBILITY' | translate }}
-        </a>
+        }
+        }
 
         |
 
